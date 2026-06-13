@@ -1,0 +1,26 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+import django_filters
+from django.db.models import Q
+from netbox.filtersets import NetBoxModelFilterSet
+from netbox_inventory.models import Asset
+from .choices import SmartOverallChoices
+from .models import SmartReport
+
+
+class SmartReportFilterSet(NetBoxModelFilterSet):
+    # Explicit FK filter: django-filter does NOT derive `<fk>_id` from a bare FK in Meta.fields.
+    asset_id = django_filters.ModelMultipleChoiceFilter(
+        field_name="asset", queryset=Asset.objects.all(), label="Asset (ID)"
+    )
+    overall = django_filters.MultipleChoiceFilter(choices=SmartOverallChoices)
+
+    class Meta:
+        model = SmartReport
+        fields = ["id", "temperature_c", "power_on_hours", "wear_percent", "last_self_test"]
+
+    def search(self, queryset, name, value):
+        return queryset.filter(
+            Q(asset__serial__icontains=value)
+            | Q(asset__name__icontains=value)
+            | Q(last_self_test__icontains=value)
+        )
