@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 from netbox.api.serializers import NetBoxModelSerializer
 from rest_framework import serializers
-from ..models import SmartReport
+from ..models import SmartReading, SmartReport
 
 
 class SmartReportSerializer(NetBoxModelSerializer):
@@ -17,3 +17,17 @@ class SmartReportSerializer(NetBoxModelSerializer):
             "tags", "custom_fields", "created", "last_updated",
         ]
         brief_fields = ["id", "url", "display", "asset", "overall"]
+
+
+class SmartReadingSerializer(NetBoxModelSerializer):
+    url = serializers.HyperlinkedIdentityField(view_name="plugins-api:netbox_smart-api:smartreading-detail")
+
+    class Meta:
+        model = SmartReading
+        fields = [
+            "id", "url", "display", "asset", "captured_at", "overall", "temperature_c",
+            "power_on_hours", "power_cycles", "reallocated_sectors", "pending_sectors",
+            "uncorrectable", "crc_errors", "wear_percent", "total_tb_written", "last_self_test",
+            "tags", "custom_fields", "created", "last_updated",
+        ]
+        brief_fields = ["id", "url", "display", "asset", "captured_at", "overall"]

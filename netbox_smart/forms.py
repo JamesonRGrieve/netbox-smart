@@ -7,7 +7,7 @@ from utilities.forms.fields import (
 )
 from utilities.forms.rendering import FieldSet
 from .choices import SmartOverallChoices
-from .models import SmartReport
+from .models import SmartReading, SmartReport
 
 
 class SmartReportForm(NetBoxModelForm):
@@ -34,3 +34,29 @@ class SmartReportFilterForm(NetBoxModelFilterSetForm):
     asset_id = DynamicModelMultipleChoiceField(queryset=Asset.objects.all(), required=False, label="Asset")
     overall = forms.MultipleChoiceField(choices=SmartOverallChoices, required=False)
     tag = TagFilterField(SmartReport)
+
+
+class SmartReadingForm(NetBoxModelForm):
+    asset = DynamicModelChoiceField(queryset=Asset.objects.all())
+
+    fieldsets = (
+        FieldSet("asset", "overall", "captured_at", name="Reading"),
+        FieldSet("temperature_c", "power_on_hours", "power_cycles", "last_self_test", name="General"),
+        FieldSet("reallocated_sectors", "pending_sectors", "uncorrectable", "crc_errors", name="HDD attributes"),
+        FieldSet("wear_percent", "total_tb_written", name="SSD endurance"),
+    )
+
+    class Meta:
+        model = SmartReading
+        fields = [
+            "asset", "captured_at", "overall", "temperature_c", "power_on_hours", "power_cycles",
+            "reallocated_sectors", "pending_sectors", "uncorrectable", "crc_errors",
+            "wear_percent", "total_tb_written", "last_self_test", "tags",
+        ]
+
+
+class SmartReadingFilterForm(NetBoxModelFilterSetForm):
+    model = SmartReading
+    asset_id = DynamicModelMultipleChoiceField(queryset=Asset.objects.all(), required=False, label="Asset")
+    overall = forms.MultipleChoiceField(choices=SmartOverallChoices, required=False)
+    tag = TagFilterField(SmartReading)

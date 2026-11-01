@@ -1,40 +1,21 @@
 {% extends 'generic/object.html' %}
 {% load helpers %}
+{% load render_table from django_tables2 %}
 {% block content %}
+{% include 'netbox_smart/inc/metrics.html' with title='SMART Report' %}
 <div class="row">
-  <div class="col col-md-6">
+  <div class="col col-md-12">
     <div class="card">
-      <h2 class="card-header">SMART Report</h2>
-      <table class="table table-hover attr-table">
-        <tr><th scope="row">Asset</th><td>{{ object.asset|linkify }}</td></tr>
-        <tr><th scope="row">Overall</th><td>{% badge object.get_overall_display bg_color=object.get_overall_color %}</td></tr>
-        <tr><th scope="row">Temperature</th><td>{% if object.temperature_c is not None %}{{ object.temperature_c }} °C{% else %}{{ ''|placeholder }}{% endif %}</td></tr>
-        <tr><th scope="row">Power-on hours</th><td>{{ object.power_on_hours|placeholder }}</td></tr>
-        <tr><th scope="row">Power cycles</th><td>{{ object.power_cycles|placeholder }}</td></tr>
-        <tr><th scope="row">Last self-test</th><td>{{ object.last_self_test|placeholder }}</td></tr>
-        <tr><th scope="row">Captured at</th><td>{{ object.captured_at|placeholder }}</td></tr>
-      </table>
+      <h2 class="card-header">
+        History
+        <div class="card-actions">
+          <a href="{% url 'plugins:netbox_smart:smartreading_list' %}?asset_id={{ object.asset_id }}" class="btn btn-ghost-primary btn-sm">
+            All {{ readings_count }} readings
+          </a>
+        </div>
+      </h2>
+      <div class="table-responsive">{% render_table readings_table 'inc/table.html' %}</div>
     </div>
-  </div>
-  <div class="col col-md-6">
-    <div class="card">
-      <h2 class="card-header">HDD attributes</h2>
-      <table class="table table-hover attr-table">
-        <tr><th scope="row">Reallocated sectors</th><td>{{ object.reallocated_sectors|placeholder }}</td></tr>
-        <tr><th scope="row">Pending sectors</th><td>{{ object.pending_sectors|placeholder }}</td></tr>
-        <tr><th scope="row">Uncorrectable</th><td>{{ object.uncorrectable|placeholder }}</td></tr>
-        <tr><th scope="row">CRC errors</th><td>{{ object.crc_errors|placeholder }}</td></tr>
-      </table>
-    </div>
-    <div class="card">
-      <h2 class="card-header">SSD endurance</h2>
-      <table class="table table-hover attr-table">
-        <tr><th scope="row">Wear</th><td>{% if object.wear_percent is not None %}{{ object.wear_percent }} %{% else %}{{ ''|placeholder }}{% endif %}</td></tr>
-        <tr><th scope="row">Total TB written</th><td>{{ object.total_tb_written|placeholder }}</td></tr>
-      </table>
-    </div>
-    {% include 'inc/panels/tags.html' %}
-    {% include 'inc/panels/custom_fields.html' %}
   </div>
 </div>
 {% endblock %}

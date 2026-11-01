@@ -5,8 +5,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "netbox-smart"
-version = "0.0.1"
-description = "Native NetBox source of truth for drive SMART health snapshots"
+version = "0.1.0"
+description = "Native NetBox source of truth for drive SMART health snapshots and history"
 readme = "README.md"
 requires-python = ">=3.10"
 license = "AGPL-3.0-or-later"

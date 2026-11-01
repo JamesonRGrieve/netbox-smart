@@ -13,10 +13,19 @@ first-class model. Depends only on **`netbox-inventory`**.
   `reallocated_sectors`, `pending_sectors`, `uncorrectable`, `crc_errors`, `wear_percent`,
   `total_tb_written`, `last_self_test`, `captured_at`.
 
-NetBox is the source of truth for the *last-known* snapshot; a monitoring reconciler pushes fresh
-readings. Deleting the Asset deletes its report (`CASCADE`) — the snapshot only describes the drive.
+- **SmartReading** — every reading of a drive, keyed on (`asset`, `captured_at`), with the same
+  fields. Saving a `SmartReport` that has a `captured_at` records that reading too: a new capture
+  time adds a reading, the same capture time overwrites it. Older readings can be imported directly
+  (`POST /api/plugins/smart/readings/`). A report's page shows its latest 25 readings and links to
+  the full list (`/plugins/smart/readings/?asset_id=<id>`).
 
-`SmartReport` inherits `NetBoxModel` (custom fields, tags, change logging, GraphQL, REST API).
+The reconciler keeps writing the report as before; the history builds itself. Trend a counter with
+the readings API, e.g. `?asset_id=<id>&ordering=captured_at` or `?reallocated_sectors__gt=0`.
+Migration `0002` seeds each drive's history with its current report. Deleting the Asset deletes its
+report and readings (`CASCADE`); deleting only the report keeps the history.
+
+Both models inherit `NetBoxModel` (custom fields, tags, change logging, REST API). Readings written
+with `bulk_create` or `QuerySet.update()` on reports bypass `save()` and are not recorded.
 
 ## Migrating from the legacy custom fields
 

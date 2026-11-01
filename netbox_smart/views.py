@@ -2,9 +2,17 @@
 from netbox.views import generic
 from . import filtersets, forms, models, tables
 
+# Readings shown on a report's page; the full history is the filtered readings list.
+HISTORY_ROWS = 25
+
 
 class SmartReportView(generic.ObjectView):
     queryset = models.SmartReport.objects.all()
+
+    def get_extra_context(self, request, instance):
+        readings = tables.SmartReadingTable(instance.readings[:HISTORY_ROWS], orderable=False)
+        readings.columns.hide("asset")
+        return {"readings_table": readings, "readings_count": instance.readings.count()}
 
 
 class SmartReportListView(generic.ObjectListView):
@@ -26,3 +34,28 @@ class SmartReportDeleteView(generic.ObjectDeleteView):
 class SmartReportBulkDeleteView(generic.BulkDeleteView):
     queryset = models.SmartReport.objects.all()
     table = tables.SmartReportTable
+
+
+class SmartReadingView(generic.ObjectView):
+    queryset = models.SmartReading.objects.all()
+
+
+class SmartReadingListView(generic.ObjectListView):
+    queryset = models.SmartReading.objects.all()
+    table = tables.SmartReadingTable
+    filterset = filtersets.SmartReadingFilterSet
+    filterset_form = forms.SmartReadingFilterForm
+
+
+class SmartReadingEditView(generic.ObjectEditView):
+    queryset = models.SmartReading.objects.all()
+    form = forms.SmartReadingForm
+
+
+class SmartReadingDeleteView(generic.ObjectDeleteView):
+    queryset = models.SmartReading.objects.all()
+
+
+class SmartReadingBulkDeleteView(generic.BulkDeleteView):
+    queryset = models.SmartReading.objects.all()
+    table = tables.SmartReadingTable

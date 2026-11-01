@@ -6,5 +6,6 @@ app_name = "netbox_smart"
 
 router = NetBoxRouter()
 router.register("reports", views.SmartReportViewSet)
+router.register("readings", views.SmartReadingViewSet)
 
 urlpatterns = router.urls

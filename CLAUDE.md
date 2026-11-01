@@ -36,21 +36,23 @@ and is independent of `netbox-fs`/`netbox-zfs`.
 |------|----------------|
 | `__init__.py` | `PluginConfig` — name `netbox_smart`, `base_url='smart'` |
 | `choices.py` | `SmartOverallChoices` (PASSED/FAILING/UNKNOWN) |
-| `models.py` | `SmartReport` — 1:1 → `netbox_inventory.Asset` (CASCADE), the 12 `smart_*` fields + `captured_at` |
+| `models.py` | abstract `SmartMetrics` (the 11 metric fields); `SmartReport` — 1:1 → `netbox_inventory.Asset` (CASCADE), latest reading + `captured_at`; `SmartReading` — FK → Asset (CASCADE), one per (`asset`, `captured_at`) |
 | `migrations/` | hand-authored; FK to `netbox_inventory.Asset` |
 | `api/`, `filtersets.py`, `tables.py`, `forms.py`, `views.py`, `urls.py`, `navigation.py`, `templates/` | REST API + UI |
 | `management/commands/backfill_smart_from_inventory.py` | idempotent upsert from legacy `smart_*` custom fields; `--dry-run`, `--deprecate-fields` |
 
 ### Model notes
-- Latest-snapshot, overwrite-in-place (one `SmartReport` per asset). Not a time series — NetBox
-  holds the last-known reading; trend history belongs in monitoring.
+- `SmartReport` is the latest snapshot, overwrite-in-place (one per asset). `SmartReport.save()`
+  records it as a `SmartReading` when `captured_at` is set (update_or_create on asset + captured_at),
+  so the history is the series of every capture written. `bulk_create`/`update()` bypass it.
+- Migration `0002` seeds one reading per existing report with a `captured_at`.
 - `CASCADE` on the asset FK (the report only describes the drive; no downstream dependents).
 
 ---
 
 ## Testing (NO MOCKS — real DB, NetBox test framework)
 - `python /opt/netbox/app/netbox/manage.py test netbox_smart --keepdb -v2`.
-- Coverage bar: model, serializer, filterset, view, and the backfill command (upsert idempotency,
+- Coverage bar: model (incl. history recording), serializer, filterset, view, the 0002 seed, and the backfill command (upsert idempotency,
   `--dry-run` writes nothing, `--deprecate-fields` removes the CustomField rows, captured_at parse).
 
 ---
