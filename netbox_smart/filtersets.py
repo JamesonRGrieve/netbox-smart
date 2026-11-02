@@ -36,7 +36,8 @@ class SmartReadingFilterSet(NetBoxModelFilterSet):
         model = SmartReading
         fields = [
             "id", "captured_at", "temperature_c", "power_on_hours", "reallocated_sectors",
-            "pending_sectors", "uncorrectable", "crc_errors", "wear_percent", "last_self_test",
+            "pending_sectors", "uncorrectable", "crc_errors", "grown_defects", "non_medium_errors",
+            "wear_percent", "last_self_test",
         ]
 
     def search(self, queryset, name, value):

@@ -81,6 +81,7 @@ class SmartReadingHistoryTest(TestCase):
         values = {
             "overall": "FAILING", "temperature_c": 41, "power_on_hours": 50000, "power_cycles": 90,
             "reallocated_sectors": 23, "pending_sectors": 2, "uncorrectable": 33, "crc_errors": 1,
+            "grown_defects": 30, "non_medium_errors": 44390901,
             "wear_percent": 4, "total_tb_written": Decimal("12.500"), "last_self_test": "Completed",
         }
         r = SmartReport.objects.create(asset=self.asset, captured_at=T1, **values)

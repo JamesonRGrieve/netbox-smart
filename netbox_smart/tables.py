@@ -13,8 +13,8 @@ class SmartReportTable(NetBoxTable):
         model = SmartReport
         fields = (
             "pk", "id", "asset", "overall", "temperature_c", "power_on_hours", "power_cycles",
-            "reallocated_sectors", "pending_sectors", "uncorrectable", "crc_errors",
-            "wear_percent", "total_tb_written", "last_self_test", "captured_at",
+            "reallocated_sectors", "pending_sectors", "uncorrectable", "crc_errors", "grown_defects",
+            "non_medium_errors", "wear_percent", "total_tb_written", "last_self_test", "captured_at",
             "tags", "created", "last_updated",
         )
         default_columns = (
@@ -33,9 +33,10 @@ class SmartReadingTable(NetBoxTable):
         fields = (
             "pk", "id", "asset", "captured_at", "overall", "temperature_c", "power_on_hours",
             "power_cycles", "reallocated_sectors", "pending_sectors", "uncorrectable", "crc_errors",
-            "wear_percent", "total_tb_written", "last_self_test", "tags", "created", "last_updated",
+            "grown_defects", "non_medium_errors", "wear_percent", "total_tb_written", "last_self_test", "tags", "created", "last_updated",
         )
         default_columns = (
             "asset", "captured_at", "overall", "temperature_c", "power_on_hours",
-            "reallocated_sectors", "pending_sectors", "uncorrectable", "crc_errors", "wear_percent",
+            "reallocated_sectors", "pending_sectors", "uncorrectable", "crc_errors", "grown_defects",
+            "non_medium_errors", "wear_percent",
         )

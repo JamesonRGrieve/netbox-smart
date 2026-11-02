@@ -39,6 +39,7 @@ and is independent of `netbox-fs`/`netbox-zfs`.
 | `models.py` | abstract `SmartMetrics` (the 11 metric fields); `SmartReport` — 1:1 → `netbox_inventory.Asset` (CASCADE), latest reading + `captured_at`; `SmartReading` — FK → Asset (CASCADE), one per (`asset`, `captured_at`) |
 | `migrations/` | hand-authored; FK to `netbox_inventory.Asset` |
 | `api/`, `filtersets.py`, `tables.py`, `forms.py`, `views.py`, `urls.py`, `navigation.py`, `templates/` | REST API + UI |
+| `sync.py`, `jobs.py` | OpenObserve PromQL -> SmartReport by serial (`fetch`/`parse`/`apply`); `SmartSyncJob`, a daily `@system_job` registered in `ready()`; config from `NETBOX_SMART_OPENOBSERVE_*` env |
 | `management/commands/backfill_smart_from_inventory.py` | idempotent upsert from legacy `smart_*` custom fields; `--dry-run`, `--deprecate-fields` |
 
 ### Model notes
@@ -52,7 +53,7 @@ and is independent of `netbox-fs`/`netbox-zfs`.
 
 ## Testing (NO MOCKS — real DB, NetBox test framework)
 - `python /opt/netbox/app/netbox/manage.py test netbox_smart --keepdb -v2`.
-- Coverage bar: model (incl. history recording), serializer, filterset, view, the 0002 seed, and the backfill command (upsert idempotency,
+- Coverage bar: model (incl. history recording), serializer, filterset, view, the 0002 seed, the sync (`parse`/`apply` on the real DB; the job end to end against a real throwaway OpenObserve via `NETBOX_SMART_TEST_OPENOBSERVE_*`), and the backfill command (upsert idempotency,
   `--dry-run` writes nothing, `--deprecate-fields` removes the CustomField rows, captured_at parse).
 
 ---

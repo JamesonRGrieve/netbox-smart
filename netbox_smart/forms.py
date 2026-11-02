@@ -17,6 +17,7 @@ class SmartReportForm(NetBoxModelForm):
         FieldSet("asset", "overall", "captured_at", name="Report"),
         FieldSet("temperature_c", "power_on_hours", "power_cycles", "last_self_test", name="General"),
         FieldSet("reallocated_sectors", "pending_sectors", "uncorrectable", "crc_errors", name="HDD attributes"),
+        FieldSet("grown_defects", "non_medium_errors", name="SAS counters"),
         FieldSet("wear_percent", "total_tb_written", name="SSD endurance"),
     )
 
@@ -25,7 +26,7 @@ class SmartReportForm(NetBoxModelForm):
         fields = [
             "asset", "overall", "temperature_c", "power_on_hours", "power_cycles",
             "reallocated_sectors", "pending_sectors", "uncorrectable", "crc_errors",
-            "wear_percent", "total_tb_written", "last_self_test", "captured_at", "tags",
+            "grown_defects", "non_medium_errors", "wear_percent", "total_tb_written", "last_self_test", "captured_at", "tags",
         ]
 
 
@@ -43,6 +44,7 @@ class SmartReadingForm(NetBoxModelForm):
         FieldSet("asset", "overall", "captured_at", name="Reading"),
         FieldSet("temperature_c", "power_on_hours", "power_cycles", "last_self_test", name="General"),
         FieldSet("reallocated_sectors", "pending_sectors", "uncorrectable", "crc_errors", name="HDD attributes"),
+        FieldSet("grown_defects", "non_medium_errors", name="SAS counters"),
         FieldSet("wear_percent", "total_tb_written", name="SSD endurance"),
     )
 
@@ -51,7 +53,7 @@ class SmartReadingForm(NetBoxModelForm):
         fields = [
             "asset", "captured_at", "overall", "temperature_c", "power_on_hours", "power_cycles",
             "reallocated_sectors", "pending_sectors", "uncorrectable", "crc_errors",
-            "wear_percent", "total_tb_written", "last_self_test", "tags",
+            "grown_defects", "non_medium_errors", "wear_percent", "total_tb_written", "last_self_test", "tags",
         ]
 
 

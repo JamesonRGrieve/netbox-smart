@@ -8,7 +8,7 @@ netbox-fs / netbox-zfs storage stack.
 """
 from netbox.plugins import PluginConfig
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 
 
 class NetBoxSmartConfig(PluginConfig):
@@ -20,6 +20,10 @@ class NetBoxSmartConfig(PluginConfig):
     base_url = "smart"
     min_version = "4.6.0"
     max_version = "4.6.99"
+
+    def ready(self):
+        super().ready()
+        from . import jobs  # noqa: F401  registers the daily OpenObserve sync as a system job
 
 
 config = NetBoxSmartConfig

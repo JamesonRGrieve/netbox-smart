@@ -22,6 +22,12 @@ class SmartMetrics(NetBoxModel):
         null=True, blank=True, help_text="ATA attr 198 (HDD) or NVMe media_errors."
     )
     crc_errors = models.BigIntegerField(null=True, blank=True, help_text="ATA attr 199 (HDD).")
+    grown_defects = models.BigIntegerField(
+        null=True, blank=True, help_text="SCSI grown defect list length (SAS)."
+    )
+    non_medium_errors = models.BigIntegerField(
+        null=True, blank=True, help_text="SCSI non-medium error count (SAS)."
+    )
     wear_percent = models.IntegerField(
         null=True, blank=True, help_text="SSD wear indicator / life (vendor-specific)."
     )
@@ -33,8 +39,8 @@ class SmartMetrics(NetBoxModel):
     # The metric fields, in order: what a reading copies from the report.
     METRIC_FIELDS = (
         "overall", "temperature_c", "power_on_hours", "power_cycles", "reallocated_sectors",
-        "pending_sectors", "uncorrectable", "crc_errors", "wear_percent", "total_tb_written",
-        "last_self_test",
+        "pending_sectors", "uncorrectable", "crc_errors", "grown_defects", "non_medium_errors",
+        "wear_percent", "total_tb_written", "last_self_test",
     )
 
     class Meta:
