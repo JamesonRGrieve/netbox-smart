@@ -79,6 +79,10 @@ class ParseTest(TestCase):
             "total_tb_written": Decimal("12.5"), "power_on_hours": 14108, "overall": "PASSED",
         })
 
+    def test_serial_whitespace_is_normalised(self):
+        drives = sync.parse(results("Z1Y1TFQE    00009444UUH9 ", T1, grown_defects=0))
+        self.assertEqual(set(drives), {"Z1Y1TFQE 00009444UUH9"})
+
     def test_failing(self):
         self.assertEqual(sync.parse(results("S1", T1, passed=0))["S1"].values["overall"], "FAILING")
 

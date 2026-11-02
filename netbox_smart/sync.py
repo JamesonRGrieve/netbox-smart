@@ -76,7 +76,8 @@ def parse(results):
     drives = {}
 
     def drive(sample):
-        serial = sample["metric"].get("serial", "").strip()
+        # Whitespace runs collapse to one space, as the inventory stores serials ("Z1Y1TFQE 00009444UUH9").
+        serial = " ".join(sample["metric"].get("serial", "").split())
         return drives.setdefault(serial, Drive(serial)) if serial else None
 
     for sample in results.get("smart_metric", []):
