@@ -3,6 +3,7 @@
 
 The end-to-end case talks to a real OpenObserve: set NETBOX_SMART_TEST_OPENOBSERVE_URL, _USERNAME and
 _PASSWORD to a throwaway instance (the suite ingests its own series there)."""
+
 import json
 import os
 import time
@@ -60,7 +61,9 @@ class ConfigTest(TestCase):
         self.assertIsNone(sync.OpenObserveConfig.from_env({"NETBOX_SMART_OPENOBSERVE_URL": "http://o2"}))
 
     def test_configured(self):
-        env = {f"NETBOX_SMART_OPENOBSERVE_{k}": v for k, v in (("URL", "http://o2"), ("USERNAME", "u"), ("PASSWORD", "p"))}
+        env = {
+            f"NETBOX_SMART_OPENOBSERVE_{k}": v for k, v in (("URL", "http://o2"), ("USERNAME", "u"), ("PASSWORD", "p"))
+        }
         self.assertEqual(sync.OpenObserveConfig.from_env(env), sync.OpenObserveConfig("http://o2", "default", "u", "p"))
         env["NETBOX_SMART_OPENOBSERVE_ORGANIZATION"] = "zephyrex"
         self.assertEqual(sync.OpenObserveConfig.from_env(env).organization, "zephyrex")
@@ -68,16 +71,31 @@ class ConfigTest(TestCase):
 
 class ParseTest(TestCase):
     def test_fields_types_and_overall(self):
-        drives = sync.parse(results(
-            "YVKTVUGK", T1, passed=1, grown_defects=30, non_medium_errors=0, temperature_c=32,
-            total_tb_written="12.5", power_on_hours=14108,
-        ))
+        drives = sync.parse(
+            results(
+                "YVKTVUGK",
+                T1,
+                passed=1,
+                grown_defects=30,
+                non_medium_errors=0,
+                temperature_c=32,
+                total_tb_written="12.5",
+                power_on_hours=14108,
+            )
+        )
         d = drives["YVKTVUGK"]
         self.assertEqual(d.captured_at, T1)
-        self.assertEqual(d.values, {
-            "grown_defects": 30, "non_medium_errors": 0, "temperature_c": 32,
-            "total_tb_written": Decimal("12.5"), "power_on_hours": 14108, "overall": "PASSED",
-        })
+        self.assertEqual(
+            d.values,
+            {
+                "grown_defects": 30,
+                "non_medium_errors": 0,
+                "temperature_c": 32,
+                "total_tb_written": Decimal("12.5"),
+                "power_on_hours": 14108,
+                "overall": "PASSED",
+            },
+        )
 
     def test_serial_whitespace_is_normalised(self):
         drives = sync.parse(results("Z1Y1TFQE    00009444UUH9 ", T1, grown_defects=0))
@@ -140,19 +158,47 @@ class OpenObserveEndToEndTest(_Assets):
         now_ms = int(time.time() * 1000)
         captured = int(T1.timestamp())
         rows = [
-            {"__name__": "smart_metric", "__type__": "gauge", "host": "backup", "serial": "YVKTVUGK",
-             "field": "grown_defects", "_timestamp": now_ms, "value": 30},
-            {"__name__": "smart_metric", "__type__": "gauge", "host": "backup", "serial": "YVKTVUGK",
-             "field": "non_medium_errors", "_timestamp": now_ms, "value": 7},
-            {"__name__": "smart_passed", "__type__": "gauge", "host": "backup", "serial": "YVKTVUGK",
-             "_timestamp": now_ms, "value": 1},
-            {"__name__": "smart_captured_at_seconds", "__type__": "gauge", "host": "backup", "serial": "YVKTVUGK",
-             "_timestamp": now_ms, "value": captured},
+            {
+                "__name__": "smart_metric",
+                "__type__": "gauge",
+                "host": "backup",
+                "serial": "YVKTVUGK",
+                "field": "grown_defects",
+                "_timestamp": now_ms,
+                "value": 30,
+            },
+            {
+                "__name__": "smart_metric",
+                "__type__": "gauge",
+                "host": "backup",
+                "serial": "YVKTVUGK",
+                "field": "non_medium_errors",
+                "_timestamp": now_ms,
+                "value": 7,
+            },
+            {
+                "__name__": "smart_passed",
+                "__type__": "gauge",
+                "host": "backup",
+                "serial": "YVKTVUGK",
+                "_timestamp": now_ms,
+                "value": 1,
+            },
+            {
+                "__name__": "smart_captured_at_seconds",
+                "__type__": "gauge",
+                "host": "backup",
+                "serial": "YVKTVUGK",
+                "_timestamp": now_ms,
+                "value": captured,
+            },
         ]
         token = b64encode(f"{ENV['USERNAME']}:{ENV['PASSWORD']}".encode()).decode()
         req = Request(
-            f"{ENV['URL'].rstrip('/')}/api/default/ingest/metrics/_json", data=json.dumps(rows).encode(),
-            headers={"Authorization": f"Basic {token}", "Content-Type": "application/json"}, method="POST",
+            f"{ENV['URL'].rstrip('/')}/api/default/ingest/metrics/_json",
+            data=json.dumps(rows).encode(),
+            headers={"Authorization": f"Basic {token}", "Content-Type": "application/json"},
+            method="POST",
         )
         with urlopen(req, timeout=30) as resp:
             assert resp.status == 200, resp.status

@@ -3,7 +3,9 @@ from django import forms
 from netbox.forms import NetBoxModelFilterSetForm, NetBoxModelForm
 from netbox_inventory.models import Asset
 from utilities.forms.fields import (
-    DynamicModelChoiceField, DynamicModelMultipleChoiceField, TagFilterField,
+    DynamicModelChoiceField,
+    DynamicModelMultipleChoiceField,
+    TagFilterField,
 )
 from utilities.forms.rendering import FieldSet
 from .choices import SmartOverallChoices
@@ -24,9 +26,22 @@ class SmartReportForm(NetBoxModelForm):
     class Meta:
         model = SmartReport
         fields = [
-            "asset", "overall", "temperature_c", "power_on_hours", "power_cycles",
-            "reallocated_sectors", "pending_sectors", "uncorrectable", "crc_errors",
-            "grown_defects", "non_medium_errors", "wear_percent", "total_tb_written", "last_self_test", "captured_at", "tags",
+            "asset",
+            "overall",
+            "temperature_c",
+            "power_on_hours",
+            "power_cycles",
+            "reallocated_sectors",
+            "pending_sectors",
+            "uncorrectable",
+            "crc_errors",
+            "grown_defects",
+            "non_medium_errors",
+            "wear_percent",
+            "total_tb_written",
+            "last_self_test",
+            "captured_at",
+            "tags",
         ]
 
 
@@ -51,9 +66,22 @@ class SmartReadingForm(NetBoxModelForm):
     class Meta:
         model = SmartReading
         fields = [
-            "asset", "captured_at", "overall", "temperature_c", "power_on_hours", "power_cycles",
-            "reallocated_sectors", "pending_sectors", "uncorrectable", "crc_errors",
-            "grown_defects", "non_medium_errors", "wear_percent", "total_tb_written", "last_self_test", "tags",
+            "asset",
+            "captured_at",
+            "overall",
+            "temperature_c",
+            "power_on_hours",
+            "power_cycles",
+            "reallocated_sectors",
+            "pending_sectors",
+            "uncorrectable",
+            "crc_errors",
+            "grown_defects",
+            "non_medium_errors",
+            "wear_percent",
+            "total_tb_written",
+            "last_self_test",
+            "tags",
         ]
 
 

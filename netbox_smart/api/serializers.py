@@ -11,11 +11,28 @@ class SmartReportSerializer(NetBoxModelSerializer):
     class Meta:
         model = SmartReport
         fields = [
-            "id", "url", "display", "asset", "overall", "temperature_c", "power_on_hours",
-            "power_cycles", "reallocated_sectors", "pending_sectors", "uncorrectable",
-            "crc_errors", "grown_defects", "non_medium_errors", "wear_percent", "total_tb_written",
-            "last_self_test", "captured_at",
-            "tags", "custom_fields", "created", "last_updated",
+            "id",
+            "url",
+            "display",
+            "asset",
+            "overall",
+            "temperature_c",
+            "power_on_hours",
+            "power_cycles",
+            "reallocated_sectors",
+            "pending_sectors",
+            "uncorrectable",
+            "crc_errors",
+            "grown_defects",
+            "non_medium_errors",
+            "wear_percent",
+            "total_tb_written",
+            "last_self_test",
+            "captured_at",
+            "tags",
+            "custom_fields",
+            "created",
+            "last_updated",
         ]
         brief_fields = ["id", "url", "display", "asset", "overall"]
 
@@ -26,9 +43,27 @@ class SmartReadingSerializer(NetBoxModelSerializer):
     class Meta:
         model = SmartReading
         fields = [
-            "id", "url", "display", "asset", "captured_at", "overall", "temperature_c",
-            "power_on_hours", "power_cycles", "reallocated_sectors", "pending_sectors",
-            "uncorrectable", "crc_errors", "grown_defects", "non_medium_errors", "wear_percent",
-            "total_tb_written", "last_self_test", "tags", "custom_fields", "created", "last_updated",
+            "id",
+            "url",
+            "display",
+            "asset",
+            "captured_at",
+            "overall",
+            "temperature_c",
+            "power_on_hours",
+            "power_cycles",
+            "reallocated_sectors",
+            "pending_sectors",
+            "uncorrectable",
+            "crc_errors",
+            "grown_defects",
+            "non_medium_errors",
+            "wear_percent",
+            "total_tb_written",
+            "last_self_test",
+            "tags",
+            "custom_fields",
+            "created",
+            "last_updated",
         ]
         brief_fields = ["id", "url", "display", "asset", "captured_at", "overall"]

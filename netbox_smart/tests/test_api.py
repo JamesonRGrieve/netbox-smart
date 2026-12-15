@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """REST API CRUD tests against a real DB + real API client (no mocks)."""
+
 from datetime import datetime, timezone
 from decimal import Decimal
 from dcim.models import Manufacturer
@@ -45,10 +46,9 @@ class SmartReportAPITest(*_CRUD):
                 for i in range(count)
             ]
 
-        SmartReport.objects.bulk_create([
-            SmartReport(asset=a, overall="PASSED", temperature_c=30 + i)
-            for i, a in enumerate(assets("SEX", 3))
-        ])
+        SmartReport.objects.bulk_create(
+            [SmartReport(asset=a, overall="PASSED", temperature_c=30 + i) for i, a in enumerate(assets("SEX", 3))]
+        )
         fresh = assets("SNEW", 3)  # asset is OneToOne -> each created report needs a free asset
         cls.create_data = [
             {"asset": fresh[0].pk, "overall": "PASSED", "temperature_c": 41, "power_on_hours": 10},
@@ -67,15 +67,22 @@ class SmartReadingAPITest(*_CRUD):
         mfr = Manufacturer.objects.create(name="ACME", slug="acme")
         iit = InventoryItemType.objects.create(manufacturer=mfr, model="DM1", slug="dm1")
         asset = Asset.objects.create(inventoryitem_type=iit, serial="RAPI-1", status="stored")
-        SmartReading.objects.bulk_create([
-            SmartReading(asset=asset, captured_at=datetime(2026, m, 1, tzinfo=timezone.utc), overall="PASSED")
-            for m in (1, 2, 3)
-        ])
+        SmartReading.objects.bulk_create(
+            [
+                SmartReading(asset=asset, captured_at=datetime(2026, m, 1, tzinfo=timezone.utc), overall="PASSED")
+                for m in (1, 2, 3)
+            ]
+        )
         # Historical readings import through the API too; asset + captured_at is the only key.
         cls.create_data = [
             {"asset": asset.pk, "captured_at": T1, "overall": "PASSED", "reallocated_sectors": 61},
             {"asset": asset.pk, "captured_at": T2, "overall": "PASSED", "crc_errors": 1},
-            {"asset": asset.pk, "captured_at": datetime(2026, 12, 1, tzinfo=timezone.utc), "overall": "UNKNOWN", "total_tb_written": Decimal("3.500")},
+            {
+                "asset": asset.pk,
+                "captured_at": datetime(2026, 12, 1, tzinfo=timezone.utc),
+                "overall": "UNKNOWN",
+                "total_tb_written": Decimal("3.500"),
+            },
         ]
 
 
@@ -89,16 +96,24 @@ class SmartReportHistoryAPITest(APITestCase):
         asset = Asset.objects.create(inventoryitem_type=iit, serial="RAPI-2", status="stored")
         url = reverse("plugins-api:netbox_smart-api:smartreport-list")
         r = self.client.post(
-            url, {"asset": asset.pk, "overall": "PASSED", "reallocated_sectors": 61,
-                  "captured_at": "2026-06-30T12:00:00Z"}, format="json", **self.header,
+            url,
+            {"asset": asset.pk, "overall": "PASSED", "reallocated_sectors": 61, "captured_at": "2026-06-30T12:00:00Z"},
+            format="json",
+            **self.header,
         )
         self.assertEqual(r.status_code, 201, r.data)
         r = self.client.patch(
             reverse("plugins-api:netbox_smart-api:smartreport-detail", args=[r.data["id"]]),
-            {"reallocated_sectors": 64, "captured_at": "2026-11-01T20:30:00Z"}, format="json", **self.header,
+            {"reallocated_sectors": 64, "captured_at": "2026-11-01T20:30:00Z"},
+            format="json",
+            **self.header,
         )
         self.assertEqual(r.status_code, 200, r.data)
         self.assertEqual(
-            list(SmartReading.objects.filter(asset=asset).order_by("captured_at").values_list("reallocated_sectors", flat=True)),
+            list(
+                SmartReading.objects.filter(asset=asset)
+                .order_by("captured_at")
+                .values_list("reallocated_sectors", flat=True)
+            ),
             [61, 64],
         )

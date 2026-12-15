@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """FilterSet tests against a real DB (no mocks)."""
+
 from datetime import datetime, timezone
 from dcim.models import Manufacturer
 from django.test import TestCase
@@ -22,7 +23,9 @@ class SmartReportFilterSetTest(TestCase):
         cls.a1 = Asset.objects.create(inventoryitem_type=iit, serial="FILT-1", status="stored")
         a2 = Asset.objects.create(inventoryitem_type=iit, serial="FILT-2", status="stored")
         a3 = Asset.objects.create(inventoryitem_type=iit, serial="FILT-3", status="stored")
-        SmartReport.objects.create(asset=cls.a1, overall=SmartOverallChoices.PASSED, last_self_test="Completed without error")
+        SmartReport.objects.create(
+            asset=cls.a1, overall=SmartOverallChoices.PASSED, last_self_test="Completed without error"
+        )
         SmartReport.objects.create(asset=a2, overall=SmartOverallChoices.FAILING)
         SmartReport.objects.create(asset=a3, overall=SmartOverallChoices.PASSED)
 
@@ -30,9 +33,7 @@ class SmartReportFilterSetTest(TestCase):
         self.assertEqual(SmartReportFilterSet({"asset_id": [self.a1.pk]}, self.queryset).qs.count(), 1)
 
     def test_overall(self):
-        self.assertEqual(
-            SmartReportFilterSet({"overall": [SmartOverallChoices.PASSED]}, self.queryset).qs.count(), 2
-        )
+        self.assertEqual(SmartReportFilterSet({"overall": [SmartOverallChoices.PASSED]}, self.queryset).qs.count(), 2)
 
     def test_search(self):
         self.assertEqual(SmartReportFilterSet({"q": "FILT-2"}, self.queryset).qs.count(), 1)
@@ -48,11 +49,13 @@ class SmartReadingFilterSetTest(TestCase):
         iit = InventoryItemType.objects.create(manufacturer=mfr, model="DM1", slug="dm1")
         cls.a1 = Asset.objects.create(inventoryitem_type=iit, serial="RFILT-1", status="stored")
         a2 = Asset.objects.create(inventoryitem_type=iit, serial="RFILT-2", status="stored")
-        SmartReading.objects.bulk_create([
-            SmartReading(asset=cls.a1, captured_at=T1, overall="PASSED", reallocated_sectors=61),
-            SmartReading(asset=cls.a1, captured_at=T2, overall="PASSED", reallocated_sectors=64),
-            SmartReading(asset=a2, captured_at=T2, overall="FAILING", reallocated_sectors=0),
-        ])
+        SmartReading.objects.bulk_create(
+            [
+                SmartReading(asset=cls.a1, captured_at=T1, overall="PASSED", reallocated_sectors=61),
+                SmartReading(asset=cls.a1, captured_at=T2, overall="PASSED", reallocated_sectors=64),
+                SmartReading(asset=a2, captured_at=T2, overall="FAILING", reallocated_sectors=0),
+            ]
+        )
 
     def _count(self, params):
         return SmartReadingFilterSet(params, self.queryset).qs.count()

@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Choice sets for the SMART model."""
+
 from utilities.choices import ChoiceSet
 
 

@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Backfill management-command tests against a real DB (no mocks)."""
+
 from io import StringIO
 from dcim.models import Manufacturer
 from django.core.management import call_command
@@ -15,7 +16,9 @@ class BackfillSmartCommandTest(TestCase):
         mfr = Manufacturer.objects.create(name="ACME", slug="acme")
         iit = InventoryItemType.objects.create(manufacturer=mfr, model="DM1", slug="dm1")
         cls.a_with = Asset.objects.create(
-            inventoryitem_type=iit, serial="BF-1", status="stored",
+            inventoryitem_type=iit,
+            serial="BF-1",
+            status="stored",
             custom_field_data={
                 "smart_overall": "PASSED",
                 "smart_temperature_c": 40,
@@ -27,7 +30,9 @@ class BackfillSmartCommandTest(TestCase):
             },
         )
         cls.a_without = Asset.objects.create(
-            inventoryitem_type=iit, serial="BF-2", status="stored",
+            inventoryitem_type=iit,
+            serial="BF-2",
+            status="stored",
             custom_field_data={"drive_model": "ignored"},
         )
 

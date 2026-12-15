@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """SMART health models: the latest reading per physical drive (Asset), and every reading taken."""
+
 from django.db import models
 from django.urls import reverse
 from netbox.models import NetBoxModel
@@ -18,19 +19,11 @@ class SmartMetrics(NetBoxModel):
     power_cycles = models.BigIntegerField(null=True, blank=True)
     reallocated_sectors = models.BigIntegerField(null=True, blank=True, help_text="ATA attr 5 (HDD).")
     pending_sectors = models.BigIntegerField(null=True, blank=True, help_text="ATA attr 197 (HDD).")
-    uncorrectable = models.BigIntegerField(
-        null=True, blank=True, help_text="ATA attr 198 (HDD) or NVMe media_errors."
-    )
+    uncorrectable = models.BigIntegerField(null=True, blank=True, help_text="ATA attr 198 (HDD) or NVMe media_errors.")
     crc_errors = models.BigIntegerField(null=True, blank=True, help_text="ATA attr 199 (HDD).")
-    grown_defects = models.BigIntegerField(
-        null=True, blank=True, help_text="SCSI grown defect list length (SAS)."
-    )
-    non_medium_errors = models.BigIntegerField(
-        null=True, blank=True, help_text="SCSI non-medium error count (SAS)."
-    )
-    wear_percent = models.IntegerField(
-        null=True, blank=True, help_text="SSD wear indicator / life (vendor-specific)."
-    )
+    grown_defects = models.BigIntegerField(null=True, blank=True, help_text="SCSI grown defect list length (SAS).")
+    non_medium_errors = models.BigIntegerField(null=True, blank=True, help_text="SCSI non-medium error count (SAS).")
+    wear_percent = models.IntegerField(null=True, blank=True, help_text="SSD wear indicator / life (vendor-specific).")
     total_tb_written = models.DecimalField(
         max_digits=14, decimal_places=3, null=True, blank=True, help_text="Lifetime TB written."
     )
@@ -38,9 +31,19 @@ class SmartMetrics(NetBoxModel):
 
     # The metric fields, in order: what a reading copies from the report.
     METRIC_FIELDS = (
-        "overall", "temperature_c", "power_on_hours", "power_cycles", "reallocated_sectors",
-        "pending_sectors", "uncorrectable", "crc_errors", "grown_defects", "non_medium_errors",
-        "wear_percent", "total_tb_written", "last_self_test",
+        "overall",
+        "temperature_c",
+        "power_on_hours",
+        "power_cycles",
+        "reallocated_sectors",
+        "pending_sectors",
+        "uncorrectable",
+        "crc_errors",
+        "grown_defects",
+        "non_medium_errors",
+        "wear_percent",
+        "total_tb_written",
+        "last_self_test",
     )
 
     class Meta:

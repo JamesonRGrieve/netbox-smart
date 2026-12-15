@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """The 0002 seed: each existing report with a capture time becomes the first reading (real DB, no mocks)."""
+
 from datetime import datetime, timezone
 from importlib import import_module
 from dcim.models import Manufacturer
@@ -20,10 +21,12 @@ class SeedFromReportsTest(TestCase):
         cls.dated = Asset.objects.create(inventoryitem_type=iit, serial="SEED-1", status="stored")
         cls.undated = Asset.objects.create(inventoryitem_type=iit, serial="SEED-2", status="stored")
         # bulk_create skips save(), as rows written before 0002 were: no readings yet.
-        SmartReport.objects.bulk_create([
-            SmartReport(asset=cls.dated, overall="PASSED", reallocated_sectors=61, captured_at=T1),
-            SmartReport(asset=cls.undated, overall="PASSED"),
-        ])
+        SmartReport.objects.bulk_create(
+            [
+                SmartReport(asset=cls.dated, overall="PASSED", reallocated_sectors=61, captured_at=T1),
+                SmartReport(asset=cls.undated, overall="PASSED"),
+            ]
+        )
 
     def test_seeds_dated_reports_only(self):
         self.assertFalse(SmartReading.objects.exists())

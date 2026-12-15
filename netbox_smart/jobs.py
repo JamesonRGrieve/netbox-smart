@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """The daily OpenObserve -> NetBox SMART sync, as a NetBox system job (run by the rq worker)."""
+
 from core.choices import JobIntervalChoices
 from core.exceptions import JobFailed
 from netbox.jobs import JobRunner, system_job
@@ -18,10 +19,12 @@ class SmartSyncJob(JobRunner):
             return
         result = sync.apply(sync.parse(sync.fetch(config)))
         self.logger.info(
-            f"created {len(result.created)}, updated {len(result.updated)}, "
-            f"unchanged {len(result.unchanged)}"
+            f"created {len(result.created)}, updated {len(result.updated)}, unchanged {len(result.unchanged)}"
         )
-        for label, serials in (("No asset with serial", result.unmatched), ("Several assets with serial", result.ambiguous)):
+        for label, serials in (
+            ("No asset with serial", result.unmatched),
+            ("Several assets with serial", result.ambiguous),
+        ):
             for serial in serials:
                 self.logger.warning(f"{label} {serial}")
         if not (result.created or result.updated or result.unchanged):

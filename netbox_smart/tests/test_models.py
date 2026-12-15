@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Model tests against a real DB (no mocks)."""
+
 from datetime import datetime, timezone
 from decimal import Decimal
 from dcim.models import Manufacturer
@@ -66,9 +67,7 @@ class SmartReadingHistoryTest(TestCase):
         r = SmartReport.objects.create(asset=self.asset, overall="PASSED", reallocated_sectors=61, captured_at=T1)
         r.reallocated_sectors, r.captured_at = 64, T2
         r.save()
-        self.assertEqual(
-            list(r.readings.values_list("captured_at", "reallocated_sectors")), [(T2, 64), (T1, 61)]
-        )
+        self.assertEqual(list(r.readings.values_list("captured_at", "reallocated_sectors")), [(T2, 64), (T1, 61)])
         self.assertEqual(SmartReport.objects.get(pk=r.pk).reallocated_sectors, 64)
 
     def test_same_capture_overwrites(self):
@@ -79,10 +78,19 @@ class SmartReadingHistoryTest(TestCase):
 
     def test_reading_copies_every_metric(self):
         values = {
-            "overall": "FAILING", "temperature_c": 41, "power_on_hours": 50000, "power_cycles": 90,
-            "reallocated_sectors": 23, "pending_sectors": 2, "uncorrectable": 33, "crc_errors": 1,
-            "grown_defects": 30, "non_medium_errors": 44390901,
-            "wear_percent": 4, "total_tb_written": Decimal("12.500"), "last_self_test": "Completed",
+            "overall": "FAILING",
+            "temperature_c": 41,
+            "power_on_hours": 50000,
+            "power_cycles": 90,
+            "reallocated_sectors": 23,
+            "pending_sectors": 2,
+            "uncorrectable": 33,
+            "crc_errors": 1,
+            "grown_defects": 30,
+            "non_medium_errors": 44390901,
+            "wear_percent": 4,
+            "total_tb_written": Decimal("12.500"),
+            "last_self_test": "Completed",
         }
         r = SmartReport.objects.create(asset=self.asset, captured_at=T1, **values)
         reading = r.readings.get()

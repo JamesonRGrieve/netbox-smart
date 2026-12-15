@@ -4,6 +4,7 @@
 Idempotent (upsert keyed on the asset). ``--dry-run`` writes nothing; ``--deprecate-fields`` then
 deletes the legacy ``smart_*`` CustomField definitions. Hardware-identity custom fields
 (drive_model/firmware/media/capacity) are left untouched."""
+
 from django.core.management.base import BaseCommand
 from django.utils.dateparse import parse_datetime
 from netbox_inventory.models import Asset
@@ -48,8 +49,7 @@ class Command(BaseCommand):
             if dry_run:
                 exists = SmartReport.objects.filter(asset=asset).exists()
                 self.stdout.write(
-                    f"[dry-run] {'update' if exists else 'create'} SmartReport for {asset} "
-                    f"({len(values)} fields)"
+                    f"[dry-run] {'update' if exists else 'create'} SmartReport for {asset} ({len(values)} fields)"
                 )
                 updated += 1 if exists else 0
                 created += 0 if exists else 1
@@ -88,6 +88,4 @@ class Command(BaseCommand):
             self.stdout.write(f"[dry-run] would delete {count} legacy SMART CustomField definitions.")
             return
         qs.delete()
-        self.stdout.write(
-            self.style.SUCCESS(f"Deleted {count} legacy SMART CustomField definitions.")
-        )
+        self.stdout.write(self.style.SUCCESS(f"Deleted {count} legacy SMART CustomField definitions."))

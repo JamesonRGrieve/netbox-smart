@@ -6,6 +6,7 @@ first-class ``SmartReport`` (1:1 with an Asset, the latest reading) and keeps ev
 ``SmartReading`` (the drive's history). Depends only on ``netbox-inventory``; independent of the
 netbox-fs / netbox-zfs storage stack.
 """
+
 from netbox.plugins import PluginConfig
 
 __version__ = "0.2.0"

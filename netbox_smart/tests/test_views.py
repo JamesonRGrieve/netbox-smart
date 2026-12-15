@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """UI view tests against a real DB + real test client (no mocks)."""
+
 from datetime import datetime, timezone
 from dcim.models import Manufacturer
 from netbox_inventory.models import Asset, InventoryItemType
@@ -33,10 +34,12 @@ class SmartReadingViewTest(
     @classmethod
     def setUpTestData(cls):
         (asset,) = _assets("RVIEW-1")
-        SmartReading.objects.bulk_create([
-            SmartReading(asset=asset, captured_at=datetime(2026, m, 1, tzinfo=timezone.utc), overall="PASSED")
-            for m in (1, 2, 3)
-        ])
+        SmartReading.objects.bulk_create(
+            [
+                SmartReading(asset=asset, captured_at=datetime(2026, m, 1, tzinfo=timezone.utc), overall="PASSED")
+                for m in (1, 2, 3)
+            ]
+        )
         cls.form_data = {"asset": asset.pk, "captured_at": T2, "overall": "PASSED", "reallocated_sectors": 61}
 
 

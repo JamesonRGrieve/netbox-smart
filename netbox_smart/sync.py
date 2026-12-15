@@ -12,6 +12,7 @@ Each drive is matched to its ``netbox_inventory.Asset`` by serial; its SmartRepo
 updated, which records the reading in the drive's history. A drive whose capture time has not moved
 since the last sync is left alone, so each sync adds at most one reading per drive.
 """
+
 import base64
 import json
 import os
