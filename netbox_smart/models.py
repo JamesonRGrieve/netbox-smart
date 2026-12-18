@@ -4,6 +4,7 @@
 from django.db import models
 from django.urls import reverse
 from netbox.models import NetBoxModel
+
 from .choices import SmartOverallChoices
 
 
@@ -69,7 +70,7 @@ class SmartReport(SmartMetrics):
     )
 
     class Meta:
-        ordering = ["asset"]
+        ordering = ("asset",)
         verbose_name = "SMART Report"
 
     def __str__(self):
@@ -102,13 +103,13 @@ class SmartReading(SmartMetrics):
     captured_at = models.DateTimeField(help_text="When this reading was taken (smartctl run time).")
 
     class Meta:
-        ordering = ["asset", "-captured_at"]
+        ordering = ("asset", "-captured_at")
         verbose_name = "SMART Reading"
-        constraints = [
+        constraints = (
             models.UniqueConstraint(
                 fields=["asset", "captured_at"], name="netbox_smart_smartreading_unique_asset_captured_at"
             ),
-        ]
+        )
 
     def __str__(self):
         return f"SMART: {self.asset} @ {self.captured_at.isoformat()}"

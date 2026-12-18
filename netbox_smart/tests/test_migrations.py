@@ -3,10 +3,12 @@
 
 from datetime import datetime, timezone
 from importlib import import_module
+
 from dcim.models import Manufacturer
 from django.apps import apps
 from django.test import TestCase
 from netbox_inventory.models import Asset, InventoryItemType
+
 from netbox_smart.models import SmartReading, SmartReport
 
 seed_from_reports = import_module("netbox_smart.migrations.0002_smartreading").seed_from_reports

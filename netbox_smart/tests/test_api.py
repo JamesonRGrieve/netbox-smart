@@ -3,10 +3,13 @@
 
 from datetime import datetime, timezone
 from decimal import Decimal
+from typing import Any, ClassVar
+
 from dcim.models import Manufacturer
 from django.urls import reverse
 from netbox_inventory.models import Asset, InventoryItemType
 from utilities.testing import APITestCase, APIViewTestCases
+
 from netbox_smart.models import SmartReading, SmartReport
 
 T1 = datetime(2026, 6, 30, 12, 0, tzinfo=timezone.utc)
@@ -32,8 +35,8 @@ _CRUD = (
 
 class SmartReportAPITest(*_CRUD):
     model = SmartReport
-    brief_fields = ["asset", "display", "id", "overall", "url"]
-    bulk_update_data = {"overall": "FAILING"}
+    brief_fields: ClassVar[Any] = ["asset", "display", "id", "overall", "url"]
+    bulk_update_data: ClassVar[Any] = {"overall": "FAILING"}
 
     @classmethod
     def setUpTestData(cls):
@@ -59,8 +62,8 @@ class SmartReportAPITest(*_CRUD):
 
 class SmartReadingAPITest(*_CRUD):
     model = SmartReading
-    brief_fields = ["asset", "captured_at", "display", "id", "overall", "url"]
-    bulk_update_data = {"overall": "FAILING"}
+    brief_fields: ClassVar[Any] = ["asset", "captured_at", "display", "id", "overall", "url"]
+    bulk_update_data: ClassVar[Any] = {"overall": "FAILING"}
 
     @classmethod
     def setUpTestData(cls):

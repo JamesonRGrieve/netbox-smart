@@ -2,9 +2,11 @@
 """FilterSet tests against a real DB (no mocks)."""
 
 from datetime import datetime, timezone
+
 from dcim.models import Manufacturer
 from django.test import TestCase
 from netbox_inventory.models import Asset, InventoryItemType
+
 from netbox_smart.choices import SmartOverallChoices
 from netbox_smart.filtersets import SmartReadingFilterSet, SmartReportFilterSet
 from netbox_smart.models import SmartReading, SmartReport

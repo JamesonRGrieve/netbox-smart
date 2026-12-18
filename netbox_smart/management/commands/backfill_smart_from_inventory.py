@@ -8,6 +8,7 @@ deletes the legacy ``smart_*`` CustomField definitions. Hardware-identity custom
 from django.core.management.base import BaseCommand
 from django.utils.dateparse import parse_datetime
 from netbox_inventory.models import Asset
+
 from netbox_smart.models import SmartReport
 
 # Legacy Asset custom-field name -> SmartReport model field.

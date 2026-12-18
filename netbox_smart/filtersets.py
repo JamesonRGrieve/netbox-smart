@@ -3,6 +3,7 @@ import django_filters
 from django.db.models import Q
 from netbox.filtersets import NetBoxModelFilterSet
 from netbox_inventory.models import Asset
+
 from .choices import SmartOverallChoices
 from .models import SmartReading, SmartReport
 
@@ -16,7 +17,7 @@ class SmartReportFilterSet(NetBoxModelFilterSet):
 
     class Meta:
         model = SmartReport
-        fields = ["id", "temperature_c", "power_on_hours", "wear_percent", "last_self_test"]
+        fields = ("id", "temperature_c", "power_on_hours", "wear_percent", "last_self_test")
 
     def search(self, queryset, name, value):
         return queryset.filter(
@@ -32,7 +33,7 @@ class SmartReadingFilterSet(NetBoxModelFilterSet):
 
     class Meta:
         model = SmartReading
-        fields = [
+        fields = (
             "id",
             "captured_at",
             "temperature_c",
@@ -45,7 +46,7 @@ class SmartReadingFilterSet(NetBoxModelFilterSet):
             "non_medium_errors",
             "wear_percent",
             "last_self_test",
-        ]
+        )
 
     def search(self, queryset, name, value):
         return queryset.filter(

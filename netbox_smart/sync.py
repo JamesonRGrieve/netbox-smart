@@ -21,7 +21,9 @@ from datetime import datetime, timezone
 from decimal import Decimal
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
+
 from netbox_inventory.models import Asset
+
 from .choices import SmartOverallChoices
 from .models import SmartMetrics, SmartReport
 

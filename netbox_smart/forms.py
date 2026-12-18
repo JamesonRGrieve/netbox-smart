@@ -8,6 +8,7 @@ from utilities.forms.fields import (
     TagFilterField,
 )
 from utilities.forms.rendering import FieldSet
+
 from .choices import SmartOverallChoices
 from .models import SmartReading, SmartReport
 
@@ -25,7 +26,7 @@ class SmartReportForm(NetBoxModelForm):
 
     class Meta:
         model = SmartReport
-        fields = [
+        fields = (
             "asset",
             "overall",
             "temperature_c",
@@ -42,7 +43,7 @@ class SmartReportForm(NetBoxModelForm):
             "last_self_test",
             "captured_at",
             "tags",
-        ]
+        )
 
 
 class SmartReportFilterForm(NetBoxModelFilterSetForm):
@@ -65,7 +66,7 @@ class SmartReadingForm(NetBoxModelForm):
 
     class Meta:
         model = SmartReading
-        fields = [
+        fields = (
             "asset",
             "captured_at",
             "overall",
@@ -82,7 +83,7 @@ class SmartReadingForm(NetBoxModelForm):
             "total_tb_written",
             "last_self_test",
             "tags",
-        ]
+        )
 
 
 class SmartReadingFilterForm(NetBoxModelFilterSetForm):

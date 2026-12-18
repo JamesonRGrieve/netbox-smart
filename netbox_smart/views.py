@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 from netbox.views import generic
+
 from . import filtersets, forms, models, tables
 
 # Readings shown on a report's page; the full history is the filtered readings list.
@@ -10,6 +11,7 @@ class SmartReportView(generic.ObjectView):
     queryset = models.SmartReport.objects.all()
 
     def get_extra_context(self, request, instance):
+        del request
         readings = tables.SmartReadingTable(instance.readings[:HISTORY_ROWS], orderable=False)
         readings.columns.hide("asset")
         return {"readings_table": readings, "readings_count": instance.readings.count()}

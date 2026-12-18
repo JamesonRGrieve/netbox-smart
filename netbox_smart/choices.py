@@ -10,8 +10,8 @@ class SmartOverallChoices(ChoiceSet):
     PASSED = "PASSED"
     FAILING = "FAILING"
     UNKNOWN = "UNKNOWN"
-    CHOICES = [
+    CHOICES = (
         (PASSED, "Passed", "green"),
         (FAILING, "Failing", "red"),
         (UNKNOWN, "Unknown", "gray"),
-    ]
+    )

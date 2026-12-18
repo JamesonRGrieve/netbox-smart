@@ -4,6 +4,7 @@
 from core.choices import JobIntervalChoices
 from core.exceptions import JobFailed
 from netbox.jobs import JobRunner, system_job
+
 from . import sync
 
 

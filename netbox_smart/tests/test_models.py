@@ -3,9 +3,11 @@
 
 from datetime import datetime, timezone
 from decimal import Decimal
+
 from dcim.models import Manufacturer
 from django.test import TestCase
 from netbox_inventory.models import Asset, InventoryItemType
+
 from netbox_smart.choices import SmartOverallChoices
 from netbox_smart.models import SmartReading, SmartReport
 

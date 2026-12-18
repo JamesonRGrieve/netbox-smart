@@ -12,11 +12,13 @@ from base64 import b64encode
 from datetime import datetime, timezone
 from decimal import Decimal
 from urllib.request import Request, urlopen
+
 from core.choices import JobStatusChoices
 from core.models import Job
 from dcim.models import Manufacturer
 from django.test import TestCase
 from netbox_inventory.models import Asset, InventoryItemType
+
 from netbox_smart import sync
 from netbox_smart.jobs import SmartSyncJob
 from netbox_smart.models import SmartReading, SmartReport

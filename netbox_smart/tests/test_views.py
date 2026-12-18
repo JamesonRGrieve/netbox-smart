@@ -2,9 +2,11 @@
 """UI view tests against a real DB + real test client (no mocks)."""
 
 from datetime import datetime, timezone
+
 from dcim.models import Manufacturer
 from netbox_inventory.models import Asset, InventoryItemType
 from utilities.testing import ViewTestCases
+
 from netbox_smart.models import SmartReading, SmartReport
 
 T1 = datetime(2026, 6, 30, 12, 0, tzinfo=timezone.utc)

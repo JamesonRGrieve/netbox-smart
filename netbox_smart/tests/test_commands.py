@@ -2,11 +2,13 @@
 """Backfill management-command tests against a real DB (no mocks)."""
 
 from io import StringIO
+
 from dcim.models import Manufacturer
 from django.core.management import call_command
 from django.test import TestCase
 from extras.models import CustomField
 from netbox_inventory.models import Asset, InventoryItemType
+
 from netbox_smart.models import SmartReport
 
 
