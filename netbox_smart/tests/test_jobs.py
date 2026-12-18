@@ -5,15 +5,17 @@ from __future__ import annotations
 
 import logging
 import os
+from importlib import import_module
 from typing import Any
-
-from django.test import SimpleTestCase
 
 from netbox_smart import sync
 from netbox_smart.jobs import SmartSyncJob
 
+_django_test: Any = import_module("django.test")
+_SimpleTestCase: Any = _django_test.SimpleTestCase
 
-class SmartSyncJobTest(SimpleTestCase):
+
+class SmartSyncJobTest(_SimpleTestCase):
     def test_run_returns_cleanly_when_unconfigured(self) -> None:
         keys = (f"{sync.ENV_PREFIX}URL", f"{sync.ENV_PREFIX}USERNAME", f"{sync.ENV_PREFIX}PASSWORD")
         saved = {k: os.environ.pop(k, None) for k in keys}

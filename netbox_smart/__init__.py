@@ -21,7 +21,7 @@ class NetBoxSmartConfig(PluginConfig):
     base_url = "smart"
     min_version = "4.6.0"
     max_version = "4.6.99"
-    required_plugins = ("netbox_inventory",)
+    required_plugins: tuple[str, ...] = ("netbox_inventory",)
 
     def ready(self):
         super().ready()
