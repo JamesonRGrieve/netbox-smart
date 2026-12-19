@@ -1,13 +1,18 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """SMART health models: the latest reading per physical drive (Asset), and every reading taken."""
 
-from typing import ClassVar
+from typing import Any, ClassVar
 
 from django.db import models
 from django.urls import reverse
 from netbox.models import NetBoxModel
 
 from .choices import SmartOverallChoices
+
+
+def reading_time(captured_at: Any) -> str:
+    """``captured_at`` as a title shows it: to the minute, in the server's time zone."""
+    return f"{captured_at.astimezone():%Y-%m-%d %H:%M}"
 
 
 class SmartMetrics(NetBoxModel):
@@ -114,7 +119,7 @@ class SmartReading(SmartMetrics):
         )
 
     def __str__(self):
-        return f"SMART: {self.asset} @ {self.captured_at.isoformat()}"
+        return f"SMART: {self.asset} @ {reading_time(self.captured_at)}"
 
     def get_absolute_url(self):
         return reverse("plugins:netbox_smart:smartreading", args=[self.pk])

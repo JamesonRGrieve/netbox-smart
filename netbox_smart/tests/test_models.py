@@ -97,7 +97,7 @@ class SmartReadingHistoryTest(TestCase):
         r = SmartReport.objects.create(asset=self.asset, captured_at=T1, **values)
         reading = r.readings.get()
         self.assertEqual({f: getattr(reading, f) for f in SmartReading.METRIC_FIELDS}, values)
-        self.assertEqual(str(reading), f"SMART: {self.asset} @ {T1.isoformat()}")
+        self.assertEqual(str(reading), f"SMART: {self.asset} @ {T1.astimezone():%Y-%m-%d %H:%M}")
         self.assertIn("/plugins/smart/readings/", reading.get_absolute_url())
         self.assertEqual(reading.get_overall_color(), "red")
 
