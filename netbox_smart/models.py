@@ -1,6 +1,8 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """SMART health models: the latest reading per physical drive (Asset), and every reading taken."""
 
+from typing import ClassVar
+
 from django.db import models
 from django.urls import reverse
 from netbox.models import NetBoxModel
@@ -70,7 +72,7 @@ class SmartReport(SmartMetrics):
     )
 
     class Meta:
-        ordering = ("asset",)
+        ordering: ClassVar[list[str]] = ["asset"]
         verbose_name = "SMART Report"
 
     def __str__(self):
@@ -103,7 +105,7 @@ class SmartReading(SmartMetrics):
     captured_at = models.DateTimeField(help_text="When this reading was taken (smartctl run time).")
 
     class Meta:
-        ordering = ("asset", "-captured_at")
+        ordering: ClassVar[list[str]] = ["asset", "-captured_at"]
         verbose_name = "SMART Reading"
         constraints = (
             models.UniqueConstraint(
