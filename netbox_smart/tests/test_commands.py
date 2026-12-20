@@ -14,7 +14,7 @@ from netbox_smart.models import SmartReport
 
 class BackfillSmartCommandTest(TestCase):
     @classmethod
-    def setUpTestData(cls):
+    def setUpTestData(cls) -> None:
         mfr = Manufacturer.objects.create(name="ACME", slug="acme")
         iit = InventoryItemType.objects.create(manufacturer=mfr, model="DM1", slug="dm1")
         cls.a_with = Asset.objects.create(
@@ -43,11 +43,11 @@ class BackfillSmartCommandTest(TestCase):
         call_command("backfill_smart_from_inventory", *args, stdout=out)
         return out.getvalue()
 
-    def test_dry_run_writes_nothing(self):
+    def test_dry_run_writes_nothing(self) -> None:
         self._run("--dry-run")
         self.assertEqual(SmartReport.objects.count(), 0)
 
-    def test_backfill_creates_report(self):
+    def test_backfill_creates_report(self) -> None:
         self._run()
         self.assertEqual(SmartReport.objects.count(), 1)
         r = SmartReport.objects.get(asset=self.a_with)
@@ -57,16 +57,16 @@ class BackfillSmartCommandTest(TestCase):
         self.assertEqual(r.wear_percent, 7)
         self.assertIsNotNone(r.captured_at)
 
-    def test_skips_assets_without_smart_data(self):
+    def test_skips_assets_without_smart_data(self) -> None:
         self._run()
         self.assertFalse(SmartReport.objects.filter(asset=self.a_without).exists())
 
-    def test_idempotent_upsert(self):
+    def test_idempotent_upsert(self) -> None:
         self._run()
         self._run()
         self.assertEqual(SmartReport.objects.count(), 1)
 
-    def test_deprecate_fields(self):
+    def test_deprecate_fields(self) -> None:
         CustomField.objects.create(name="smart_overall", type="text")
         CustomField.objects.create(name="smart_temperature_c", type="integer")
         self._run("--deprecate-fields")

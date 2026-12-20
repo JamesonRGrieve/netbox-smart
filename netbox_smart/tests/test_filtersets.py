@@ -20,7 +20,7 @@ class SmartReportFilterSetTest(TestCase):
     queryset = SmartReport.objects.all()
 
     @classmethod
-    def setUpTestData(cls):
+    def setUpTestData(cls) -> None:
         mfr = Manufacturer.objects.create(name="ACME", slug="acme")
         iit = InventoryItemType.objects.create(manufacturer=mfr, model="DM1", slug="dm1")
         cls.a1 = Asset.objects.create(inventoryitem_type=iit, serial="FILT-1", status="stored")
@@ -32,13 +32,13 @@ class SmartReportFilterSetTest(TestCase):
         SmartReport.objects.create(asset=a2, overall=SmartOverallChoices.FAILING)
         SmartReport.objects.create(asset=a3, overall=SmartOverallChoices.PASSED)
 
-    def test_asset_id(self):
+    def test_asset_id(self) -> None:
         self.assertEqual(SmartReportFilterSet({"asset_id": [self.a1.pk]}, self.queryset).qs.count(), 1)
 
-    def test_overall(self):
+    def test_overall(self) -> None:
         self.assertEqual(SmartReportFilterSet({"overall": [SmartOverallChoices.PASSED]}, self.queryset).qs.count(), 2)
 
-    def test_search(self):
+    def test_search(self) -> None:
         self.assertEqual(SmartReportFilterSet({"q": "FILT-2"}, self.queryset).qs.count(), 1)
         self.assertEqual(SmartReportFilterSet({"q": "without error"}, self.queryset).qs.count(), 1)
 
@@ -47,7 +47,7 @@ class SmartReadingFilterSetTest(TestCase):
     queryset = SmartReading.objects.all()
 
     @classmethod
-    def setUpTestData(cls):
+    def setUpTestData(cls) -> None:
         mfr = Manufacturer.objects.create(name="ACME", slug="acme")
         iit = InventoryItemType.objects.create(manufacturer=mfr, model="DM1", slug="dm1")
         cls.a1 = Asset.objects.create(inventoryitem_type=iit, serial="RFILT-1", status="stored")
@@ -63,18 +63,18 @@ class SmartReadingFilterSetTest(TestCase):
     def _count(self, params: dict[str, Any]) -> int:
         return SmartReadingFilterSet(params, self.queryset).qs.count()
 
-    def test_asset_id(self):
+    def test_asset_id(self) -> None:
         self.assertEqual(self._count({"asset_id": [self.a1.pk]}), 2)
 
-    def test_overall(self):
+    def test_overall(self) -> None:
         self.assertEqual(self._count({"overall": ["FAILING"]}), 1)
 
-    def test_captured_at_range(self):
+    def test_captured_at_range(self) -> None:
         self.assertEqual(self._count({"captured_at__gte": [T2]}), 2)
         self.assertEqual(self._count({"captured_at__lt": [T2]}), 1)
 
-    def test_counter_threshold(self):
+    def test_counter_threshold(self) -> None:
         self.assertEqual(self._count({"reallocated_sectors__gt": [61]}), 1)
 
-    def test_search(self):
+    def test_search(self) -> None:
         self.assertEqual(self._count({"q": "RFILT-2"}), 1)

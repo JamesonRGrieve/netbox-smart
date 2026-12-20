@@ -4,6 +4,7 @@
 from datetime import datetime, timezone
 
 from dcim.models import Manufacturer
+from django.db.models import Model
 from netbox_inventory.models import Asset, InventoryItemType
 from utilities.testing import ViewTestCases
 
@@ -28,13 +29,13 @@ class SmartReadingViewTest(
     ViewTestCases.ListObjectsViewTestCase,
     ViewTestCases.BulkDeleteObjectsViewTestCase,
 ):
-    model = SmartReading
+    model: type[Model] = SmartReading
 
     def _get_base_url(self):
         return "plugins:netbox_smart:smartreading_{}"
 
     @classmethod
-    def setUpTestData(cls):
+    def setUpTestData(cls) -> None:
         (asset,) = _assets("RVIEW-1")
         SmartReading.objects.bulk_create(
             [
@@ -46,13 +47,13 @@ class SmartReadingViewTest(
 
 
 class SmartReportViewTest(ViewTestCases.GetObjectViewTestCase, ViewTestCases.ListObjectsViewTestCase):
-    model = SmartReport
+    model: type[Model] = SmartReport
 
     def _get_base_url(self):
         return "plugins:netbox_smart:smartreport_{}"
 
     @classmethod
-    def setUpTestData(cls):
+    def setUpTestData(cls) -> None:
         assets = _assets("RPT-1", "RPT-2", "RPT-3")
         for a in assets:
             SmartReport.objects.create(asset=a, overall="PASSED", reallocated_sectors=61, captured_at=T1)
@@ -61,7 +62,7 @@ class SmartReportViewTest(ViewTestCases.GetObjectViewTestCase, ViewTestCases.Lis
         report.save()
         cls.report = report
 
-    def test_history_panel(self):
+    def test_history_panel(self) -> None:
         self.add_permissions("netbox_smart.view_smartreport")
         r = self.client.get(self.report.get_absolute_url())
         self.assertHttpStatus(r, 200)

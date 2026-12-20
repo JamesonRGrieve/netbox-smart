@@ -14,9 +14,9 @@ from .models import SmartReading, SmartReport
 
 
 class SmartReportForm(NetBoxModelForm):
-    asset = DynamicModelChoiceField(queryset=Asset.objects.all())
+    asset: DynamicModelChoiceField = DynamicModelChoiceField(queryset=Asset.objects.all())
 
-    fieldsets = (
+    fieldsets: tuple[FieldSet, ...] = (
         FieldSet("asset", "overall", "captured_at", name="Report"),
         FieldSet("temperature_c", "power_on_hours", "power_cycles", "last_self_test", name="General"),
         FieldSet("reallocated_sectors", "pending_sectors", "uncorrectable", "crc_errors", name="HDD attributes"),
@@ -25,8 +25,8 @@ class SmartReportForm(NetBoxModelForm):
     )
 
     class Meta:
-        model = SmartReport
-        fields = (
+        model: type[SmartReport] = SmartReport
+        fields: tuple[str, ...] = (
             "asset",
             "overall",
             "temperature_c",
@@ -47,16 +47,18 @@ class SmartReportForm(NetBoxModelForm):
 
 
 class SmartReportFilterForm(NetBoxModelFilterSetForm):
-    model = SmartReport
-    asset_id = DynamicModelMultipleChoiceField(queryset=Asset.objects.all(), required=False, label="Asset")
-    overall = forms.MultipleChoiceField(choices=SmartOverallChoices, required=False)
-    tag = TagFilterField(SmartReport)
+    model: type[SmartReport] = SmartReport
+    asset_id: DynamicModelMultipleChoiceField = DynamicModelMultipleChoiceField(
+        queryset=Asset.objects.all(), required=False, label="Asset"
+    )
+    overall: forms.MultipleChoiceField = forms.MultipleChoiceField(choices=SmartOverallChoices, required=False)
+    tag: TagFilterField = TagFilterField(SmartReport)
 
 
 class SmartReadingForm(NetBoxModelForm):
-    asset = DynamicModelChoiceField(queryset=Asset.objects.all())
+    asset: DynamicModelChoiceField = DynamicModelChoiceField(queryset=Asset.objects.all())
 
-    fieldsets = (
+    fieldsets: tuple[FieldSet, ...] = (
         FieldSet("asset", "overall", "captured_at", name="Reading"),
         FieldSet("temperature_c", "power_on_hours", "power_cycles", "last_self_test", name="General"),
         FieldSet("reallocated_sectors", "pending_sectors", "uncorrectable", "crc_errors", name="HDD attributes"),
@@ -65,8 +67,8 @@ class SmartReadingForm(NetBoxModelForm):
     )
 
     class Meta:
-        model = SmartReading
-        fields = (
+        model: type[SmartReading] = SmartReading
+        fields: tuple[str, ...] = (
             "asset",
             "captured_at",
             "overall",
@@ -87,7 +89,9 @@ class SmartReadingForm(NetBoxModelForm):
 
 
 class SmartReadingFilterForm(NetBoxModelFilterSetForm):
-    model = SmartReading
-    asset_id = DynamicModelMultipleChoiceField(queryset=Asset.objects.all(), required=False, label="Asset")
-    overall = forms.MultipleChoiceField(choices=SmartOverallChoices, required=False)
-    tag = TagFilterField(SmartReading)
+    model: type[SmartReading] = SmartReading
+    asset_id: DynamicModelMultipleChoiceField = DynamicModelMultipleChoiceField(
+        queryset=Asset.objects.all(), required=False, label="Asset"
+    )
+    overall: forms.MultipleChoiceField = forms.MultipleChoiceField(choices=SmartOverallChoices, required=False)
+    tag: TagFilterField = TagFilterField(SmartReading)

@@ -17,14 +17,14 @@ T2 = datetime(2026, 11, 1, 20, 30, tzinfo=timezone.utc)
 
 class SmartReportModelTest(TestCase):
     @classmethod
-    def setUpTestData(cls):
+    def setUpTestData(cls) -> None:
         mfr = Manufacturer.objects.create(name="ACME", slug="acme")
         cls.iit = InventoryItemType.objects.create(manufacturer=mfr, model="DM1", slug="dm1")
 
     def _asset(self, serial: str) -> Asset:
         return Asset.objects.create(inventoryitem_type=self.iit, serial=serial, status="stored")
 
-    def test_create_str_url_color(self):
+    def test_create_str_url_color(self) -> None:
         asset = self._asset("SR-1")
         r = SmartReport.objects.create(
             asset=asset, overall=SmartOverallChoices.PASSED, temperature_c=38, power_on_hours=1000
@@ -33,7 +33,7 @@ class SmartReportModelTest(TestCase):
         self.assertIn("/plugins/smart/reports/", r.get_absolute_url())
         self.assertEqual(r.get_overall_color(), "green")
 
-    def test_one_to_one_per_asset(self):
+    def test_one_to_one_per_asset(self) -> None:
         asset = self._asset("SR-2")
         SmartReport.objects.create(asset=asset, overall=SmartOverallChoices.PASSED)
         from django.db import transaction
@@ -42,7 +42,7 @@ class SmartReportModelTest(TestCase):
         with self.assertRaises(IntegrityError), transaction.atomic():
             SmartReport.objects.create(asset=asset, overall=SmartOverallChoices.FAILING)
 
-    def test_cascade_on_asset_delete(self):
+    def test_cascade_on_asset_delete(self) -> None:
         asset = self._asset("SR-3")
         r = SmartReport.objects.create(asset=asset, overall=SmartOverallChoices.PASSED)
         pk = r.pk
@@ -54,31 +54,31 @@ class SmartReadingHistoryTest(TestCase):
     """Every report save with a capture time is kept as a reading; the same capture is overwritten."""
 
     @classmethod
-    def setUpTestData(cls):
+    def setUpTestData(cls) -> None:
         mfr = Manufacturer.objects.create(name="ACME", slug="acme")
         cls.iit = InventoryItemType.objects.create(manufacturer=mfr, model="DM1", slug="dm1")
 
     def setUp(self):
         self.asset = Asset.objects.create(inventoryitem_type=self.iit, serial="HIST-1", status="stored")
 
-    def test_report_without_capture_time_records_nothing(self):
+    def test_report_without_capture_time_records_nothing(self) -> None:
         SmartReport.objects.create(asset=self.asset, overall=SmartOverallChoices.PASSED)
         self.assertFalse(SmartReading.objects.exists())
 
-    def test_each_capture_is_kept(self):
+    def test_each_capture_is_kept(self) -> None:
         r = SmartReport.objects.create(asset=self.asset, overall="PASSED", reallocated_sectors=61, captured_at=T1)
         r.reallocated_sectors, r.captured_at = 64, T2
         r.save()
         self.assertEqual(list(r.readings.values_list("captured_at", "reallocated_sectors")), [(T2, 64), (T1, 61)])
         self.assertEqual(SmartReport.objects.get(pk=r.pk).reallocated_sectors, 64)
 
-    def test_same_capture_overwrites(self):
+    def test_same_capture_overwrites(self) -> None:
         r = SmartReport.objects.create(asset=self.asset, overall="PASSED", temperature_c=40, captured_at=T1)
         r.temperature_c = 45
         r.save()
         self.assertEqual(list(r.readings.values_list("temperature_c", flat=True)), [45])
 
-    def test_reading_copies_every_metric(self):
+    def test_reading_copies_every_metric(self) -> None:
         values = {
             "overall": "FAILING",
             "temperature_c": 41,
@@ -101,7 +101,7 @@ class SmartReadingHistoryTest(TestCase):
         self.assertIn("/plugins/smart/readings/", reading.get_absolute_url())
         self.assertEqual(reading.get_overall_color(), "red")
 
-    def test_one_reading_per_asset_and_capture(self):
+    def test_one_reading_per_asset_and_capture(self) -> None:
         SmartReading.objects.create(asset=self.asset, captured_at=T1)
         from django.db import transaction
         from django.db.utils import IntegrityError
@@ -109,7 +109,7 @@ class SmartReadingHistoryTest(TestCase):
         with self.assertRaises(IntegrityError), transaction.atomic():
             SmartReading.objects.create(asset=self.asset, captured_at=T1)
 
-    def test_history_outlives_report_not_asset(self):
+    def test_history_outlives_report_not_asset(self) -> None:
         r = SmartReport.objects.create(asset=self.asset, overall="PASSED", captured_at=T1)
         r.delete()
         self.assertEqual(SmartReading.objects.filter(asset=self.asset).count(), 1)

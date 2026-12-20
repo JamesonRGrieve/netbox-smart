@@ -6,6 +6,7 @@ from decimal import Decimal
 from typing import Any, ClassVar
 
 from dcim.models import Manufacturer
+from django.db.models import Model
 from django.urls import reverse
 from netbox_inventory.models import Asset, InventoryItemType
 from utilities.testing import APITestCase, APIViewTestCases
@@ -34,12 +35,12 @@ _CRUD = (
 
 
 class SmartReportAPITest(*_CRUD):
-    model = SmartReport
+    model: type[Model] = SmartReport
     brief_fields: ClassVar[Any] = ["asset", "display", "id", "overall", "url"]
     bulk_update_data: ClassVar[Any] = {"overall": "FAILING"}
 
     @classmethod
-    def setUpTestData(cls):
+    def setUpTestData(cls) -> None:
         mfr = Manufacturer.objects.create(name="ACME", slug="acme")
         iit = InventoryItemType.objects.create(manufacturer=mfr, model="DM1", slug="dm1")
 
@@ -61,12 +62,12 @@ class SmartReportAPITest(*_CRUD):
 
 
 class SmartReadingAPITest(*_CRUD):
-    model = SmartReading
+    model: type[Model] = SmartReading
     brief_fields: ClassVar[Any] = ["asset", "captured_at", "display", "id", "overall", "url"]
     bulk_update_data: ClassVar[Any] = {"overall": "FAILING"}
 
     @classmethod
-    def setUpTestData(cls):
+    def setUpTestData(cls) -> None:
         mfr = Manufacturer.objects.create(name="ACME", slug="acme")
         iit = InventoryItemType.objects.create(manufacturer=mfr, model="DM1", slug="dm1")
         asset = Asset.objects.create(inventoryitem_type=iit, serial="RAPI-1", status="stored")
@@ -92,7 +93,7 @@ class SmartReadingAPITest(*_CRUD):
 class SmartReportHistoryAPITest(APITestCase):
     """A report written through the API leaves its reading behind (what the SMART reconciler does)."""
 
-    def test_patch_with_new_capture_adds_reading(self):
+    def test_patch_with_new_capture_adds_reading(self) -> None:
         self.add_permissions("netbox_smart.add_smartreport", "netbox_smart.change_smartreport")
         mfr = Manufacturer.objects.create(name="ACME", slug="acme")
         iit = InventoryItemType.objects.create(manufacturer=mfr, model="DM1", slug="dm1")

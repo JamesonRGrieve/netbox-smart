@@ -13,7 +13,7 @@ _readings = PluginMenuItem(
     buttons=[PluginMenuButton("plugins:netbox_smart:smartreading_add", "Add", "mdi mdi-plus-thick")],
 )
 
-menu = PluginMenu(
+menu: PluginMenu = PluginMenu(
     label="SMART Health",
     groups=(("SMART", (_reports, _readings)),),
     icon_class="mdi mdi-heart-pulse",

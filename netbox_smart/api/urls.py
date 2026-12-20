@@ -5,7 +5,7 @@ from . import views
 
 app_name = "netbox_smart"
 
-router = NetBoxRouter()
+router: NetBoxRouter = NetBoxRouter()
 router.register("reports", views.SmartReportViewSet)
 router.register("readings", views.SmartReadingViewSet)
 

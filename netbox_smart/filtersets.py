@@ -17,14 +17,14 @@ if TYPE_CHECKING:
 
 class SmartReportFilterSet(NetBoxModelFilterSet):
     # Explicit FK filter: django-filter does NOT derive `<fk>_id` from a bare FK in Meta.fields.
-    asset_id = django_filters.ModelMultipleChoiceFilter(
+    asset_id: django_filters.ModelMultipleChoiceFilter = django_filters.ModelMultipleChoiceFilter(
         field_name="asset", queryset=Asset.objects.all(), label="Asset (ID)"
     )
-    overall = django_filters.MultipleChoiceFilter(choices=SmartOverallChoices)
+    overall: django_filters.MultipleChoiceFilter = django_filters.MultipleChoiceFilter(choices=SmartOverallChoices)
 
     class Meta:
-        model = SmartReport
-        fields = ("id", "temperature_c", "power_on_hours", "wear_percent", "last_self_test")
+        model: type[SmartReport] = SmartReport
+        fields: tuple[str, ...] = ("id", "temperature_c", "power_on_hours", "wear_percent", "last_self_test")
 
     def search(self, queryset: QuerySet[Any], name: str, value: str) -> QuerySet[Any]:
         return queryset.filter(
@@ -33,14 +33,14 @@ class SmartReportFilterSet(NetBoxModelFilterSet):
 
 
 class SmartReadingFilterSet(NetBoxModelFilterSet):
-    asset_id = django_filters.ModelMultipleChoiceFilter(
+    asset_id: django_filters.ModelMultipleChoiceFilter = django_filters.ModelMultipleChoiceFilter(
         field_name="asset", queryset=Asset.objects.all(), label="Asset (ID)"
     )
-    overall = django_filters.MultipleChoiceFilter(choices=SmartOverallChoices)
+    overall: django_filters.MultipleChoiceFilter = django_filters.MultipleChoiceFilter(choices=SmartOverallChoices)
 
     class Meta:
-        model = SmartReading
-        fields = (
+        model: type[SmartReading] = SmartReading
+        fields: tuple[str, ...] = (
             "id",
             "captured_at",
             "temperature_c",

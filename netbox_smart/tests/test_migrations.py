@@ -17,7 +17,7 @@ T1 = datetime(2026, 6, 30, 12, 0, tzinfo=timezone.utc)
 
 class SeedFromReportsTest(TestCase):
     @classmethod
-    def setUpTestData(cls):
+    def setUpTestData(cls) -> None:
         mfr = Manufacturer.objects.create(name="ACME", slug="acme")
         iit = InventoryItemType.objects.create(manufacturer=mfr, model="DM1", slug="dm1")
         cls.dated = Asset.objects.create(inventoryitem_type=iit, serial="SEED-1", status="stored")
@@ -30,7 +30,7 @@ class SeedFromReportsTest(TestCase):
             ]
         )
 
-    def test_seeds_dated_reports_only(self):
+    def test_seeds_dated_reports_only(self) -> None:
         self.assertFalse(SmartReading.objects.exists())
         seed_from_reports(apps, None)
         reading = SmartReading.objects.get()
@@ -39,7 +39,7 @@ class SeedFromReportsTest(TestCase):
             (self.dated.pk, T1, "PASSED", 61),
         )
 
-    def test_rerun_adds_nothing(self):
+    def test_rerun_adds_nothing(self) -> None:
         seed_from_reports(apps, None)
         seed_from_reports(apps, None)
         self.assertEqual(SmartReading.objects.count(), 1)

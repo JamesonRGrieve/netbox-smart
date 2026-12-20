@@ -1,18 +1,27 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
 import django_tables2 as tables
 from netbox.tables import NetBoxTable, columns
 
 from .models import SmartReading, SmartReport
 
+if TYPE_CHECKING:
+    from collections.abc import Sequence
+
+    from django.db.models import Model
+
 
 class SmartReportTable(NetBoxTable):
-    asset = tables.Column(linkify=True)
-    overall = columns.ChoiceFieldColumn()
-    tags = columns.TagColumn(url_name="plugins:netbox_smart:smartreport_list")
+    asset: tables.Column = tables.Column(linkify=True)
+    overall: columns.ChoiceFieldColumn = columns.ChoiceFieldColumn()
+    tags: columns.TagColumn = columns.TagColumn(url_name="plugins:netbox_smart:smartreport_list")
 
     class Meta(NetBoxTable.Meta):
-        model = SmartReport
-        fields = (
+        model: type[Model] = SmartReport
+        fields: Sequence[str] = (
             "pk",
             "id",
             "asset",
@@ -34,7 +43,7 @@ class SmartReportTable(NetBoxTable):
             "created",
             "last_updated",
         )
-        default_columns = (
+        default_columns: Sequence[str] = (
             "asset",
             "overall",
             "temperature_c",
@@ -45,14 +54,14 @@ class SmartReportTable(NetBoxTable):
 
 
 class SmartReadingTable(NetBoxTable):
-    asset = tables.Column(linkify=True)
-    captured_at = tables.DateTimeColumn(linkify=True)
-    overall = columns.ChoiceFieldColumn()
-    tags = columns.TagColumn(url_name="plugins:netbox_smart:smartreading_list")
+    asset: tables.Column = tables.Column(linkify=True)
+    captured_at: tables.DateTimeColumn = tables.DateTimeColumn(linkify=True)
+    overall: columns.ChoiceFieldColumn = columns.ChoiceFieldColumn()
+    tags: columns.TagColumn = columns.TagColumn(url_name="plugins:netbox_smart:smartreading_list")
 
     class Meta(NetBoxTable.Meta):
-        model = SmartReading
-        fields = (
+        model: type[Model] = SmartReading
+        fields: Sequence[str] = (
             "pk",
             "id",
             "asset",
@@ -74,7 +83,7 @@ class SmartReadingTable(NetBoxTable):
             "created",
             "last_updated",
         )
-        default_columns = (
+        default_columns: Sequence[str] = (
             "asset",
             "captured_at",
             "overall",

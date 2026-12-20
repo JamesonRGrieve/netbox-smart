@@ -1,10 +1,10 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-from django.urls import path
+from django.urls import URLPattern, path
 from netbox.views.generic import ObjectChangeLogView, ObjectJournalView
 
 from . import models, views
 
-urlpatterns = [
+urlpatterns: list[URLPattern] = [
     path("reports/", views.SmartReportListView.as_view(), name="smartreport_list"),
     path("reports/add/", views.SmartReportEditView.as_view(), name="smartreport_add"),
     path("reports/delete/", views.SmartReportBulkDeleteView.as_view(), name="smartreport_bulk_delete"),

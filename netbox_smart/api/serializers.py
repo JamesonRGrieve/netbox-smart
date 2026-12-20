@@ -10,8 +10,8 @@ class SmartReportSerializer(NetBoxModelSerializer):
     # `asset` is left as the default PK-related field (decoupled from inventory's serializer).
 
     class Meta:
-        model = SmartReport
-        fields = (
+        model: type[SmartReport] = SmartReport
+        fields: tuple[str, ...] = (
             "id",
             "url",
             "display",
@@ -35,15 +35,15 @@ class SmartReportSerializer(NetBoxModelSerializer):
             "created",
             "last_updated",
         )
-        brief_fields = ("id", "url", "display", "asset", "overall")
+        brief_fields: tuple[str, ...] = ("id", "url", "display", "asset", "overall")
 
 
 class SmartReadingSerializer(NetBoxModelSerializer):
     url = serializers.HyperlinkedIdentityField(view_name="plugins-api:netbox_smart-api:smartreading-detail")
 
     class Meta:
-        model = SmartReading
-        fields = (
+        model: type[SmartReading] = SmartReading
+        fields: tuple[str, ...] = (
             "id",
             "url",
             "display",
@@ -67,4 +67,4 @@ class SmartReadingSerializer(NetBoxModelSerializer):
             "created",
             "last_updated",
         )
-        brief_fields = ("id", "url", "display", "asset", "captured_at", "overall")
+        brief_fields: tuple[str, ...] = ("id", "url", "display", "asset", "captured_at", "overall")

@@ -57,7 +57,7 @@ def merged(*parts: dict[str, list[dict[str, Any]]]) -> dict[str, list[dict[str, 
 
 class _Assets(TestCase):
     @classmethod
-    def setUpTestData(cls):
+    def setUpTestData(cls) -> None:
         mfr = Manufacturer.objects.create(name="ACME", slug="acme")
         cls.iit = InventoryItemType.objects.create(manufacturer=mfr, model="DM1", slug="dm1")
         cls.sata = Asset.objects.create(inventoryitem_type=cls.iit, serial="X3H7ED0KS", status="used")
@@ -65,11 +65,11 @@ class _Assets(TestCase):
 
 
 class ConfigTest(TestCase):
-    def test_unconfigured(self):
+    def test_unconfigured(self) -> None:
         self.assertIsNone(sync.OpenObserveConfig.from_env({}))
         self.assertIsNone(sync.OpenObserveConfig.from_env({"NETBOX_SMART_OPENOBSERVE_URL": "http://o2"}))
 
-    def test_configured(self):
+    def test_configured(self) -> None:
         env = {
             f"NETBOX_SMART_OPENOBSERVE_{k}": v for k, v in (("URL", "http://o2"), ("USERNAME", "u"), ("PASSWORD", "p"))
         }
@@ -81,7 +81,7 @@ class ConfigTest(TestCase):
 
 
 class ParseTest(TestCase):
-    def test_fields_types_and_overall(self):
+    def test_fields_types_and_overall(self) -> None:
         drives = sync.parse(
             results(
                 "YVKTVUGK",
@@ -108,14 +108,14 @@ class ParseTest(TestCase):
             },
         )
 
-    def test_serial_whitespace_is_normalised(self):
+    def test_serial_whitespace_is_normalised(self) -> None:
         drives = sync.parse(results("Z1Y1TFQE    00009444UUH9 ", T1, grown_defects=0))
         self.assertEqual(set(drives), {"Z1Y1TFQE 00009444UUH9"})
 
-    def test_failing(self):
+    def test_failing(self) -> None:
         self.assertEqual(sync.parse(results("S1", T1, passed=0))["S1"].values["overall"], "FAILING")
 
-    def test_ignores_unknown_fields_missing_serials_and_undated_drives(self):
+    def test_ignores_unknown_fields_missing_serials_and_undated_drives(self) -> None:
         r = results("S1", T1, reallocated_sectors=5, bogus=1)
         r["smart_metric"].append(series("smart_metric", 9, field="reallocated_sectors"))  # no serial
         r["smart_metric"].append(series("smart_metric", 9, serial="UNDATED", field="crc_errors"))
@@ -125,7 +125,7 @@ class ParseTest(TestCase):
 
 
 class ApplyTest(_Assets):
-    def test_creates_then_updates_with_history(self):
+    def test_creates_then_updates_with_history(self) -> None:
         r = sync.apply(sync.parse(results("X3H7ED0KS", T1, reallocated_sectors=61)))
         self.assertEqual(r.created, ["X3H7ED0KS"])
         r = sync.apply(sync.parse(results("X3H7ED0KS", T2, reallocated_sectors=64)))
@@ -134,19 +134,19 @@ class ApplyTest(_Assets):
         self.assertEqual((report.reallocated_sectors, report.captured_at), (64, T2))
         self.assertEqual(list(report.readings.values_list("reallocated_sectors", flat=True)), [64, 61])
 
-    def test_same_capture_is_unchanged(self):
+    def test_same_capture_is_unchanged(self) -> None:
         sync.apply(sync.parse(results("YVKTVUGK", T1, grown_defects=30)))
         r = sync.apply(sync.parse(results("YVKTVUGK", T1, grown_defects=31)))
         self.assertEqual(r.unchanged, ["YVKTVUGK"])
         self.assertEqual(SmartReport.objects.get(asset=self.sas).grown_defects, 30)
         self.assertEqual(SmartReading.objects.filter(asset=self.sas).count(), 1)
 
-    def test_keeps_fields_the_collector_does_not_report(self):
+    def test_keeps_fields_the_collector_does_not_report(self) -> None:
         SmartReport.objects.create(asset=self.sata, overall="PASSED", last_self_test="Completed", captured_at=T1)
         sync.apply(sync.parse(results("X3H7ED0KS", T2, temperature_c=30)))
         self.assertEqual(SmartReport.objects.get(asset=self.sata).last_self_test, "Completed")
 
-    def test_unmatched_and_ambiguous_are_reported_not_written(self):
+    def test_unmatched_and_ambiguous_are_reported_not_written(self) -> None:
         # Serials are unique per item type, so the same serial on two drive models is the ambiguous case.
         other = InventoryItemType.objects.create(manufacturer=self.iit.manufacturer, model="DM2", slug="dm2")
         Asset.objects.create(inventoryitem_type=self.iit, serial="DUP", status="used")
@@ -218,7 +218,7 @@ class OpenObserveEndToEndTest(_Assets):
     """Ingest SMART series into a real OpenObserve, then run the job: the readings land in NetBox."""
 
     @classmethod
-    def setUpClass(cls):
+    def setUpClass(cls) -> None:
         super().setUpClass()
         now_ms = int(time.time() * 1000)
         captured = int(T1.timestamp())
@@ -269,7 +269,7 @@ class OpenObserveEndToEndTest(_Assets):
             assert resp.status == 200, resp.status
         time.sleep(5)  # OpenObserve makes ingested rows queryable after its in-memory flush
 
-    def test_job_syncs_from_openobserve(self):
+    def test_job_syncs_from_openobserve(self) -> None:
         env = {f"NETBOX_SMART_OPENOBSERVE_{k}": v for k, v in ENV.items()}
         old = {k: os.environ.get(k) for k in env}
         os.environ.update(env)
