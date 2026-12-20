@@ -21,7 +21,7 @@ class SmartReportModelTest(TestCase):
         mfr = Manufacturer.objects.create(name="ACME", slug="acme")
         cls.iit = InventoryItemType.objects.create(manufacturer=mfr, model="DM1", slug="dm1")
 
-    def _asset(self, serial):
+    def _asset(self, serial: str) -> Asset:
         return Asset.objects.create(inventoryitem_type=self.iit, serial=serial, status="stored")
 
     def test_create_str_url_color(self):

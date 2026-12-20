@@ -38,7 +38,7 @@ class BackfillSmartCommandTest(TestCase):
             custom_field_data={"drive_model": "ignored"},
         )
 
-    def _run(self, *args):
+    def _run(self, *args: str) -> str:
         out = StringIO()
         call_command("backfill_smart_from_inventory", *args, stdout=out)
         return out.getvalue()

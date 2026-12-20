@@ -11,6 +11,7 @@ import unittest
 from base64 import b64encode
 from datetime import datetime, timezone
 from decimal import Decimal
+from typing import Any
 from urllib.request import Request, urlopen
 
 from core.choices import JobStatusChoices
@@ -27,12 +28,12 @@ T1 = datetime(2026, 11, 1, 20, 30, tzinfo=timezone.utc)
 T2 = datetime(2026, 11, 2, 20, 30, tzinfo=timezone.utc)
 
 
-def series(name, value, **labels):
+def series(name: str, value: object, **labels: str) -> dict[str, Any]:
     """One Prometheus instant-query sample, as OpenObserve returns it."""
     return {"metric": {"__name__": name, "host": "backup", **labels}, "value": [time.time(), str(value)]}
 
 
-def results(serial, captured_at, passed=1, **fields):
+def results(serial: str, captured_at: datetime, passed: int = 1, **fields: int) -> dict[str, list[dict[str, Any]]]:
     return {
         "smart_metric": [series("smart_metric", v, serial=serial, field=f) for f, v in fields.items()],
         "smart_passed": [series("smart_passed", passed, serial=serial)],
@@ -40,8 +41,8 @@ def results(serial, captured_at, passed=1, **fields):
     }
 
 
-def merged(*parts):
-    out = {q: [] for q in sync.QUERIES}
+def merged(*parts: dict[str, list[dict[str, Any]]]) -> dict[str, list[dict[str, Any]]]:
+    out: dict[str, list[dict[str, Any]]] = {q: [] for q in sync.QUERIES}
     for part in parts:
         for q, samples in part.items():
             out[q] += samples
@@ -68,7 +69,9 @@ class ConfigTest(TestCase):
         }
         self.assertEqual(sync.OpenObserveConfig.from_env(env), sync.OpenObserveConfig("http://o2", "default", "u", "p"))
         env["NETBOX_SMART_OPENOBSERVE_ORGANIZATION"] = "zephyrex"
-        self.assertEqual(sync.OpenObserveConfig.from_env(env).organization, "zephyrex")
+        config = sync.OpenObserveConfig.from_env(env)
+        assert config is not None
+        self.assertEqual(config.organization, "zephyrex")
 
 
 class ParseTest(TestCase):

@@ -13,7 +13,7 @@ T1 = datetime(2026, 6, 30, 12, 0, tzinfo=timezone.utc)
 T2 = datetime(2026, 11, 1, 20, 30, tzinfo=timezone.utc)
 
 
-def _assets(*serials):
+def _assets(*serials: str) -> list[Asset]:
     mfr = Manufacturer.objects.create(name="ACME", slug="acme")
     iit = InventoryItemType.objects.create(manufacturer=mfr, model="DM1", slug="dm1")
     return [Asset.objects.create(inventoryitem_type=iit, serial=s, status="stored") for s in serials]

@@ -43,7 +43,7 @@ class SmartReportAPITest(*_CRUD):
         mfr = Manufacturer.objects.create(name="ACME", slug="acme")
         iit = InventoryItemType.objects.create(manufacturer=mfr, model="DM1", slug="dm1")
 
-        def assets(prefix, count):
+        def assets(prefix: str, count: int) -> list[Asset]:
             return [
                 Asset.objects.create(inventoryitem_type=iit, serial=f"{prefix}{i}", status="stored")
                 for i in range(count)

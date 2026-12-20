@@ -2,6 +2,7 @@
 """FilterSet tests against a real DB (no mocks)."""
 
 from datetime import datetime, timezone
+from typing import Any
 
 from dcim.models import Manufacturer
 from django.test import TestCase
@@ -59,7 +60,7 @@ class SmartReadingFilterSetTest(TestCase):
             ]
         )
 
-    def _count(self, params):
+    def _count(self, params: dict[str, Any]) -> int:
         return SmartReadingFilterSet(params, self.queryset).qs.count()
 
     def test_asset_id(self):
