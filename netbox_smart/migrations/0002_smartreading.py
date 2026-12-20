@@ -1,10 +1,19 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Hand-authored: adds SmartReading (per-drive SMART history) and seeds it with one reading per existing
 # SmartReport that has a captured_at, so every drive's history starts at its last-known snapshot.
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
 import django.db.models.deletion
 import taggit.managers
 import utilities.json
 from django.db import migrations, models
+
+if TYPE_CHECKING:
+    from django.db.backends.base.schema import BaseDatabaseSchemaEditor
+    from django.db.migrations.operations.base import Operation
+    from django.db.migrations.state import StateApps
 
 METRIC_FIELDS = (
     "overall", "temperature_c", "power_on_hours", "power_cycles", "reallocated_sectors",
@@ -13,7 +22,7 @@ METRIC_FIELDS = (
 )
 
 
-def seed_from_reports(apps, schema_editor):
+def seed_from_reports(apps: StateApps, schema_editor: BaseDatabaseSchemaEditor) -> None:
     SmartReport = apps.get_model("netbox_smart", "SmartReport")
     SmartReading = apps.get_model("netbox_smart", "SmartReading")
     SmartReading.objects.bulk_create(
@@ -26,12 +35,12 @@ def seed_from_reports(apps, schema_editor):
 
 
 class Migration(migrations.Migration):
-    dependencies = [
+    dependencies: list[tuple[str, str]] = [
         ("extras", "0001_initial"),
         ("netbox_inventory", "__first__"),
         ("netbox_smart", "0001_initial"),
     ]
-    operations = [
+    operations: list[Operation] = [
         migrations.CreateModel(
             name="SmartReading",
             fields=[

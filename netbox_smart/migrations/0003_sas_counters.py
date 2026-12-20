@@ -1,6 +1,13 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Hand-authored: SAS grown-defect and non-medium-error counters on reports and readings.
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
 from django.db import migrations, models
+
+if TYPE_CHECKING:
+    from django.db.migrations.operations.base import Operation
 
 
 def _fields(model_name):
@@ -19,5 +26,5 @@ def _fields(model_name):
 
 
 class Migration(migrations.Migration):
-    dependencies = [("netbox_smart", "0002_smartreading")]
-    operations = _fields("smartreport") + _fields("smartreading")
+    dependencies: list[tuple[str, str]] = [("netbox_smart", "0002_smartreading")]
+    operations: list[Operation] = _fields("smartreport") + _fields("smartreading")
