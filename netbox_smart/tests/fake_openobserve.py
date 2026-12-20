@@ -6,14 +6,16 @@ It listens on 127.0.0.1 only, so the sync tests exercise the real HTTP client wi
 from __future__ import annotations
 
 import json
+import logging
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import TYPE_CHECKING, Any
 from urllib.parse import parse_qs, urlparse
 
 if TYPE_CHECKING:
-    from types import TracebackType
     from typing import Self
+
+logger: logging.Logger = logging.getLogger(__name__)
 
 
 class _Server(ThreadingHTTPServer):
@@ -41,7 +43,7 @@ class _Handler(BaseHTTPRequestHandler):
         self.wfile.write(payload)
 
     def log_message(self, format: str, *args: Any) -> None:
-        return None
+        logger.debug(format, *args)
 
 
 class FakeOpenObserve:
@@ -67,12 +69,7 @@ class FakeOpenObserve:
         self._thread.start()
         return self
 
-    def __exit__(
-        self,
-        exc_type: type[BaseException] | None,
-        exc: BaseException | None,
-        tb: TracebackType | None,
-    ) -> None:
+    def __exit__(self, *_exc_info: object) -> None:
         self._server.shutdown()
         self._server.server_close()
         self._thread.join()
