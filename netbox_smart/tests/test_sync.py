@@ -122,6 +122,8 @@ class ParseTest(TestCase):
     def test_ignores_unknown_fields_missing_serials_and_undated_drives(self) -> None:
         r = results("S1", T1, reallocated_sectors=5, bogus=1)
         r["smart_metric"].append(series("smart_metric", 9, field="reallocated_sectors"))  # no serial
+        r["smart_passed"].append(series("smart_passed", 0))  # no serial
+        r["smart_captured_at_seconds"].append(series("smart_captured_at_seconds", 1))  # no serial
         r["smart_metric"].append(series("smart_metric", 9, serial="UNDATED", field="crc_errors"))
         drives = sync.parse(r)
         self.assertEqual(set(drives), {"S1"})
