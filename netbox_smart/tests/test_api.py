@@ -24,18 +24,16 @@ class _PluginAPI:
     view_namespace = "plugins-api:netbox_smart"
 
 
-_CRUD = (
+class SmartReportAPITest(
     _PluginAPI,
     APIViewTestCases.GetObjectViewTestCase,
     APIViewTestCases.ListObjectsViewTestCase,
     APIViewTestCases.CreateObjectViewTestCase,
     APIViewTestCases.UpdateObjectViewTestCase,
     APIViewTestCases.DeleteObjectViewTestCase,
-)
-
-
-class SmartReportAPITest(*_CRUD):
+):
     model: type[Model] = SmartReport
+    create_data: ClassVar[Any]
     brief_fields: ClassVar[Any] = ["asset", "display", "id", "overall", "url"]
     bulk_update_data: ClassVar[Any] = {"overall": "FAILING"}
 
@@ -61,8 +59,16 @@ class SmartReportAPITest(*_CRUD):
         ]
 
 
-class SmartReadingAPITest(*_CRUD):
+class SmartReadingAPITest(
+    _PluginAPI,
+    APIViewTestCases.GetObjectViewTestCase,
+    APIViewTestCases.ListObjectsViewTestCase,
+    APIViewTestCases.CreateObjectViewTestCase,
+    APIViewTestCases.UpdateObjectViewTestCase,
+    APIViewTestCases.DeleteObjectViewTestCase,
+):
     model: type[Model] = SmartReading
+    create_data: ClassVar[Any]
     brief_fields: ClassVar[Any] = ["asset", "captured_at", "display", "id", "overall", "url"]
     bulk_update_data: ClassVar[Any] = {"overall": "FAILING"}
 

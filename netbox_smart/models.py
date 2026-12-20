@@ -140,7 +140,7 @@ class SmartReading(SmartMetrics):
     class Meta(SmartMetrics.Meta):
         ordering: ClassVar[list[str]] = ["asset", "-captured_at"]
         verbose_name = "SMART Reading"
-        constraints = (
+        constraints: ClassVar[tuple[models.UniqueConstraint, ...]] = (
             models.UniqueConstraint(
                 fields=["asset", "captured_at"], name="netbox_smart_smartreading_unique_asset_captured_at"
             ),

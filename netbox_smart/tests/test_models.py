@@ -58,7 +58,7 @@ class SmartReadingHistoryTest(TestCase):
         mfr = Manufacturer.objects.create(name="ACME", slug="acme")
         cls.iit = InventoryItemType.objects.create(manufacturer=mfr, model="DM1", slug="dm1")
 
-    def setUp(self):
+    def setUp(self) -> None:
         self.asset = Asset.objects.create(inventoryitem_type=self.iit, serial="HIST-1", status="stored")
 
     def test_report_without_capture_time_records_nothing(self) -> None:

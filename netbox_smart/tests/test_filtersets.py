@@ -1,8 +1,10 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """FilterSet tests against a real DB (no mocks)."""
 
+from __future__ import annotations
+
 from datetime import datetime, timezone
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from dcim.models import Manufacturer
 from django.test import TestCase
@@ -12,12 +14,15 @@ from netbox_smart.choices import SmartOverallChoices
 from netbox_smart.filtersets import SmartReadingFilterSet, SmartReportFilterSet
 from netbox_smart.models import SmartReading, SmartReport
 
+if TYPE_CHECKING:
+    from utilities.querysets import RestrictedQuerySet
+
 T1 = datetime(2026, 6, 30, 12, 0, tzinfo=timezone.utc)
 T2 = datetime(2026, 11, 1, 20, 30, tzinfo=timezone.utc)
 
 
 class SmartReportFilterSetTest(TestCase):
-    queryset = SmartReport.objects.all()
+    queryset: RestrictedQuerySet[SmartReport, SmartReport] = SmartReport.objects.all()
 
     @classmethod
     def setUpTestData(cls) -> None:
@@ -44,7 +49,7 @@ class SmartReportFilterSetTest(TestCase):
 
 
 class SmartReadingFilterSetTest(TestCase):
-    queryset = SmartReading.objects.all()
+    queryset: RestrictedQuerySet[SmartReading, SmartReading] = SmartReading.objects.all()
 
     @classmethod
     def setUpTestData(cls) -> None:
