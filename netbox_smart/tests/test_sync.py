@@ -5,6 +5,7 @@ The end-to-end case talks to a real OpenObserve: set NETBOX_SMART_TEST_OPENOBSER
 _PASSWORD to a throwaway instance (the suite ingests its own series there)."""
 
 import json
+import logging
 import os
 import time
 import unittest
@@ -12,9 +13,11 @@ from base64 import b64encode
 from datetime import datetime, timezone
 from decimal import Decimal
 from typing import Any
+from unittest.mock import patch
 from urllib.request import Request, urlopen
 
 from core.choices import JobStatusChoices
+from core.exceptions import JobFailed
 from core.models import Job
 from dcim.models import Manufacturer
 from django.test import TestCase
@@ -23,6 +26,7 @@ from netbox_inventory.models import Asset, InventoryItemType
 from netbox_smart import sync
 from netbox_smart.jobs import SmartSyncJob
 from netbox_smart.models import SmartReading, SmartReport
+from netbox_smart.tests.fake_openobserve import FakeOpenObserve
 
 T1 = datetime(2026, 11, 1, 20, 30, tzinfo=timezone.utc)
 T2 = datetime(2026, 11, 2, 20, 30, tzinfo=timezone.utc)
@@ -150,6 +154,60 @@ class ApplyTest(_Assets):
         r = sync.apply(sync.parse(merged(results("NOPE", T1), results("DUP", T1))))
         self.assertEqual((r.unmatched, r.ambiguous), (["NOPE"], ["DUP"]))
         self.assertFalse(SmartReport.objects.exists())
+
+
+class FetchTest(TestCase):
+    def test_returns_each_series_with_basic_auth(self) -> None:
+        samples = results("S1", T1, reallocated_sectors=5)
+        with FakeOpenObserve(samples) as server:
+            fetched = sync.fetch(sync.OpenObserveConfig(server.url + "/", "default", "u", "p"))
+        self.assertEqual(fetched, samples)
+        token = b64encode(b"u:p").decode()
+        self.assertEqual(
+            server.requests,
+            [("/api/default/prometheus/api/v1/query", f"Basic {token}")] * len(sync.QUERIES),
+        )
+
+    def test_error_status_raises(self) -> None:
+        with FakeOpenObserve(error="boom") as server:
+            config = sync.OpenObserveConfig(server.url, "default", "u", "p")
+            with self.assertRaisesRegex(RuntimeError, "'smart_metric' failed: boom"):
+                sync.fetch(config)
+
+
+class SyncJobTest(_Assets):
+    def _run(self, server: FakeOpenObserve) -> list[tuple[str, str]]:
+        env = {
+            "NETBOX_SMART_OPENOBSERVE_URL": server.url,
+            "NETBOX_SMART_OPENOBSERVE_USERNAME": "u",
+            "NETBOX_SMART_OPENOBSERVE_PASSWORD": "p",
+        }
+        job: Any = object.__new__(SmartSyncJob)
+        job.logger = logging.getLogger("netbox_smart.tests.sync_job")
+        with patch.dict(os.environ, env), self.assertLogs(job.logger, level="INFO") as logs:
+            job.run()
+        return [(r.levelname, r.getMessage()) for r in logs.records]
+
+    def test_syncs_readings_and_warns_about_unknown_and_ambiguous_serials(self) -> None:
+        other = InventoryItemType.objects.create(manufacturer=self.iit.manufacturer, model="DM2", slug="dm2")
+        Asset.objects.create(inventoryitem_type=self.iit, serial="DUP", status="used")
+        Asset.objects.create(inventoryitem_type=other, serial="DUP", status="used")
+        samples = merged(results("X3H7ED0KS", T1, reallocated_sectors=61), results("NOPE", T1), results("DUP", T1))
+        with FakeOpenObserve(samples) as server:
+            logged = self._run(server)
+        self.assertEqual(
+            logged,
+            [
+                ("INFO", "created 1, updated 0, unchanged 0"),
+                ("WARNING", "No asset with serial NOPE"),
+                ("WARNING", "Several assets with serial DUP"),
+            ],
+        )
+        self.assertEqual(SmartReport.objects.get(asset=self.sata).reallocated_sectors, 61)
+
+    def test_fails_when_no_known_drive_reports(self) -> None:
+        with FakeOpenObserve() as server, self.assertRaises(JobFailed):
+            self._run(server)
 
 
 ENV = {k: os.environ.get(f"NETBOX_SMART_TEST_OPENOBSERVE_{k}", "") for k in ("URL", "USERNAME", "PASSWORD")}

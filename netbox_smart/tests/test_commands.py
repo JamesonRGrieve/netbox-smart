@@ -71,3 +71,21 @@ class BackfillSmartCommandTest(TestCase):
         CustomField.objects.create(name="smart_temperature_c", type="integer")
         self._run("--deprecate-fields")
         self.assertFalse(CustomField.objects.filter(name__startswith="smart_").exists())
+
+    def test_unparseable_capture_time_is_left_unset(self) -> None:
+        asset = Asset.objects.create(
+            inventoryitem_type=self.a_with.inventoryitem_type,
+            serial="BF-3",
+            status="stored",
+            custom_field_data={"smart_overall": "FAILING", "smart_captured_at": "not a date"},
+        )
+        self._run()
+        report = SmartReport.objects.get(asset=asset)
+        self.assertEqual(report.overall, "FAILING")
+        self.assertIsNone(report.captured_at)
+
+    def test_dry_run_deprecate_fields_keeps_the_definitions(self) -> None:
+        CustomField.objects.create(name="smart_overall", type="text")
+        out = self._run("--dry-run", "--deprecate-fields")
+        self.assertIn("would delete 1 legacy SMART CustomField definitions", out)
+        self.assertTrue(CustomField.objects.filter(name="smart_overall").exists())
