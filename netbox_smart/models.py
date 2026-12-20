@@ -77,8 +77,9 @@ class SmartReport(SmartMetrics):
     captured_at = models.DateTimeField(
         null=True, blank=True, help_text="When this snapshot was taken (smartctl run time)."
     )
+    asset_id: int
 
-    class Meta:
+    class Meta(SmartMetrics.Meta):
         ordering: ClassVar[list[str]] = ["asset"]
         verbose_name = "SMART Report"
 
@@ -110,8 +111,9 @@ class SmartReading(SmartMetrics):
         help_text="The physical drive (netbox-inventory Asset) this reading is of.",
     )
     captured_at = models.DateTimeField(help_text="When this reading was taken (smartctl run time).")
+    asset_id: int
 
-    class Meta:
+    class Meta(SmartMetrics.Meta):
         ordering: ClassVar[list[str]] = ["asset", "-captured_at"]
         verbose_name = "SMART Reading"
         constraints = (

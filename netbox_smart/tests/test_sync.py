@@ -33,7 +33,9 @@ def series(name: str, value: object, **labels: str) -> dict[str, Any]:
     return {"metric": {"__name__": name, "host": "backup", **labels}, "value": [time.time(), str(value)]}
 
 
-def results(serial: str, captured_at: datetime, passed: int = 1, **fields: int) -> dict[str, list[dict[str, Any]]]:
+def results(
+    serial: str, captured_at: datetime, passed: int = 1, **fields: int | str
+) -> dict[str, list[dict[str, Any]]]:
     return {
         "smart_metric": [series("smart_metric", v, serial=serial, field=f) for f, v in fields.items()],
         "smart_passed": [series("smart_passed", passed, serial=serial)],
