@@ -56,6 +56,10 @@ def merged(*parts: dict[str, list[dict[str, Any]]]) -> dict[str, list[dict[str, 
 
 
 class _Assets(TestCase):
+    iit: InventoryItemType
+    sata: Asset
+    sas: Asset
+
     @classmethod
     def setUpTestData(cls) -> None:
         mfr = Manufacturer.objects.create(name="ACME", slug="acme")

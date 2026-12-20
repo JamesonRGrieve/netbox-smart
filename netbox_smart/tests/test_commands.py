@@ -1,6 +1,8 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Backfill management-command tests against a real DB (no mocks)."""
 
+from __future__ import annotations
+
 from io import StringIO
 
 from dcim.models import Manufacturer
@@ -13,6 +15,9 @@ from netbox_smart.models import SmartReport
 
 
 class BackfillSmartCommandTest(TestCase):
+    a_without: Asset
+    a_with: Asset
+
     @classmethod
     def setUpTestData(cls) -> None:
         mfr = Manufacturer.objects.create(name="ACME", slug="acme")

@@ -1,7 +1,10 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """UI view tests against a real DB + real test client (no mocks)."""
 
+from __future__ import annotations
+
 from datetime import datetime, timezone
+from typing import Any
 
 from dcim.models import Manufacturer
 from django.db.models import Model
@@ -29,6 +32,7 @@ class SmartReadingViewTest(
     ViewTestCases.ListObjectsViewTestCase,
     ViewTestCases.BulkDeleteObjectsViewTestCase,
 ):
+    form_data: Any
     model: type[Model] = SmartReading
 
     def _get_base_url(self):

@@ -1,4 +1,8 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
+from __future__ import annotations
+
+from typing import Any
+
 from netbox.api.serializers import NetBoxModelSerializer
 from rest_framework import serializers
 
@@ -6,7 +10,7 @@ from ..models import SmartReading, SmartReport
 
 
 class SmartReportSerializer(NetBoxModelSerializer):
-    url = serializers.HyperlinkedIdentityField(view_name="plugins-api:netbox_smart-api:smartreport-detail")
+    url: Any = serializers.HyperlinkedIdentityField(view_name="plugins-api:netbox_smart-api:smartreport-detail")
     # `asset` is left as the default PK-related field (decoupled from inventory's serializer).
 
     class Meta:
@@ -39,7 +43,7 @@ class SmartReportSerializer(NetBoxModelSerializer):
 
 
 class SmartReadingSerializer(NetBoxModelSerializer):
-    url = serializers.HyperlinkedIdentityField(view_name="plugins-api:netbox_smart-api:smartreading-detail")
+    url: Any = serializers.HyperlinkedIdentityField(view_name="plugins-api:netbox_smart-api:smartreading-detail")
 
     class Meta:
         model: type[SmartReading] = SmartReading

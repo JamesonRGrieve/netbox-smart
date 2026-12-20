@@ -1,6 +1,8 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """REST API CRUD tests against a real DB + real API client (no mocks)."""
 
+from __future__ import annotations
+
 from datetime import datetime, timezone
 from decimal import Decimal
 from typing import Any, ClassVar
@@ -21,7 +23,7 @@ class _PluginAPI:
     """Plugin API views live under the `plugins-api:` namespace. A plain mixin, not a TestCase,
     so the runner never collects it as a model-less test class."""
 
-    view_namespace = "plugins-api:netbox_smart"
+    view_namespace: ClassVar[str] = "plugins-api:netbox_smart"
 
 
 class SmartReportAPITest(

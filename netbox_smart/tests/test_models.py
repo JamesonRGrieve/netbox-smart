@@ -1,6 +1,8 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Model tests against a real DB (no mocks)."""
 
+from __future__ import annotations
+
 from datetime import datetime, timezone
 from decimal import Decimal
 
@@ -16,6 +18,8 @@ T2 = datetime(2026, 11, 1, 20, 30, tzinfo=timezone.utc)
 
 
 class SmartReportModelTest(TestCase):
+    iit: InventoryItemType
+
     @classmethod
     def setUpTestData(cls) -> None:
         mfr = Manufacturer.objects.create(name="ACME", slug="acme")
@@ -52,6 +56,10 @@ class SmartReportModelTest(TestCase):
 
 class SmartReadingHistoryTest(TestCase):
     """Every report save with a capture time is kept as a reading; the same capture is overwritten."""
+
+    asset: Asset
+
+    iit: InventoryItemType
 
     @classmethod
     def setUpTestData(cls) -> None:

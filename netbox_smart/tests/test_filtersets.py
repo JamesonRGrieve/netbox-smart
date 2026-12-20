@@ -22,6 +22,7 @@ T2 = datetime(2026, 11, 1, 20, 30, tzinfo=timezone.utc)
 
 
 class SmartReportFilterSetTest(TestCase):
+    a1: Asset
     queryset: RestrictedQuerySet[SmartReport, SmartReport] = SmartReport.objects.all()
 
     @classmethod
@@ -49,6 +50,7 @@ class SmartReportFilterSetTest(TestCase):
 
 
 class SmartReadingFilterSetTest(TestCase):
+    a1: Asset
     queryset: RestrictedQuerySet[SmartReading, SmartReading] = SmartReading.objects.all()
 
     @classmethod

@@ -6,8 +6,7 @@ from __future__ import annotations
 from importlib import import_module
 from typing import Any
 
-_test: Any = import_module("django.test")
-_TestCase: Any = _test.TestCase
+from django.test import TestCase
 
 
 def _viewer() -> Any:
@@ -15,7 +14,7 @@ def _viewer() -> Any:
     return users.User.objects.create_superuser("page-viewer", "viewer@example.com", "pass")
 
 
-class UnsetOverallTest(_TestCase):
+class UnsetOverallTest(TestCase):
     def test_unset_overall_shows_a_dash(self) -> None:
         self.client.force_login(_viewer())
         views: Any = import_module("netbox_smart.tests.test_views")

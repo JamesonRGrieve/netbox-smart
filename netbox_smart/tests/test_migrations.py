@@ -1,8 +1,11 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """The 0002 seed: each existing report with a capture time becomes the first reading (real DB, no mocks)."""
 
+from __future__ import annotations
+
 from datetime import datetime, timezone
 from importlib import import_module
+from typing import Any
 
 from dcim.models import Manufacturer
 from django.apps import apps
@@ -11,11 +14,14 @@ from netbox_inventory.models import Asset, InventoryItemType
 
 from netbox_smart.models import SmartReading, SmartReport
 
-seed_from_reports = import_module("netbox_smart.migrations.0002_smartreading").seed_from_reports
+seed_from_reports: Any = import_module("netbox_smart.migrations.0002_smartreading").seed_from_reports
 T1 = datetime(2026, 6, 30, 12, 0, tzinfo=timezone.utc)
 
 
 class SeedFromReportsTest(TestCase):
+    undated: Asset
+    dated: Asset
+
     @classmethod
     def setUpTestData(cls) -> None:
         mfr = Manufacturer.objects.create(name="ACME", slug="acme")
