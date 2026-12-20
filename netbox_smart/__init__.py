@@ -7,6 +7,8 @@ first-class ``SmartReport`` (1:1 with an Asset, the latest reading) and keeps ev
 netbox-fs / netbox-zfs storage stack.
 """
 
+from importlib import import_module
+
 from netbox.plugins import PluginConfig
 
 __version__ = "0.2.0"
@@ -23,9 +25,10 @@ class NetBoxSmartConfig(PluginConfig):
     max_version = "4.6.99"
     required_plugins: tuple[str, ...] = ("netbox_inventory",)
 
-    def ready(self):
+    def ready(self) -> None:
         super().ready()
-        from . import jobs  # noqa: F401  registers the daily OpenObserve sync as a system job
+        # Importing the module registers the daily OpenObserve sync as a system job.
+        import_module(f"{self.name}.jobs")
 
 
 config = NetBoxSmartConfig

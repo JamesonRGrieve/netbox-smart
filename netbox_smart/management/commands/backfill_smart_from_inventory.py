@@ -5,6 +5,11 @@ Idempotent (upsert keyed on the asset). ``--dry-run`` writes nothing; ``--deprec
 deletes the legacy ``smart_*`` CustomField definitions. Hardware-identity custom fields
 (drive_model/firmware/media/capacity) are left untouched."""
 
+from __future__ import annotations
+
+from argparse import ArgumentParser
+from typing import Any
+
 from django.core.management.base import BaseCommand
 from django.utils.dateparse import parse_datetime
 from netbox_inventory.models import Asset
@@ -31,7 +36,7 @@ FIELD_MAP = {
 class Command(BaseCommand):
     help = "Backfill SmartReport objects from legacy Asset SMART custom fields (idempotent upsert)."
 
-    def add_arguments(self, parser):
+    def add_arguments(self, parser: ArgumentParser) -> None:
         parser.add_argument("--dry-run", action="store_true", help="Report only; write nothing.")
         parser.add_argument(
             "--deprecate-fields",
@@ -39,7 +44,7 @@ class Command(BaseCommand):
             help="After backfill, delete the legacy smart_* CustomField definitions.",
         )
 
-    def handle(self, *args, **options):
+    def handle(self, *args: Any, **options: Any) -> None:
         dry_run = options["dry_run"]
         created = updated = skipped = 0
         for asset in Asset.objects.all():
@@ -67,8 +72,8 @@ class Command(BaseCommand):
             self._deprecate(dry_run)
 
     @staticmethod
-    def _extract(custom_field_data):
-        values = {}
+    def _extract(custom_field_data: dict[str, Any]) -> dict[str, Any]:
+        values: dict[str, Any] = {}
         for cf_name, field in FIELD_MAP.items():
             val = custom_field_data.get(cf_name)
             if val is None or val == "":
@@ -80,7 +85,7 @@ class Command(BaseCommand):
             values[field] = val
         return values
 
-    def _deprecate(self, dry_run):
+    def _deprecate(self, dry_run: bool) -> None:
         from extras.models import CustomField
 
         qs = CustomField.objects.filter(name__in=list(FIELD_MAP.keys()))

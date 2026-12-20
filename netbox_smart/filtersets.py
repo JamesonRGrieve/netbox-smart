@@ -1,4 +1,8 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
+from __future__ import annotations
+
+from typing import TYPE_CHECKING, Any
+
 import django_filters
 from django.db.models import Q
 from netbox.filtersets import NetBoxModelFilterSet
@@ -6,6 +10,9 @@ from netbox_inventory.models import Asset
 
 from .choices import SmartOverallChoices
 from .models import SmartReading, SmartReport
+
+if TYPE_CHECKING:
+    from django.db.models import QuerySet
 
 
 class SmartReportFilterSet(NetBoxModelFilterSet):
@@ -19,7 +26,7 @@ class SmartReportFilterSet(NetBoxModelFilterSet):
         model = SmartReport
         fields = ("id", "temperature_c", "power_on_hours", "wear_percent", "last_self_test")
 
-    def search(self, queryset, name, value):
+    def search(self, queryset: QuerySet[Any], name: str, value: str) -> QuerySet[Any]:
         return queryset.filter(
             Q(asset__serial__icontains=value) | Q(asset__name__icontains=value) | Q(last_self_test__icontains=value)
         )
@@ -48,7 +55,7 @@ class SmartReadingFilterSet(NetBoxModelFilterSet):
             "last_self_test",
         )
 
-    def search(self, queryset, name, value):
+    def search(self, queryset: QuerySet[Any], name: str, value: str) -> QuerySet[Any]:
         return queryset.filter(
             Q(asset__serial__icontains=value) | Q(asset__name__icontains=value) | Q(last_self_test__icontains=value)
         )

@@ -1,6 +1,8 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """SMART health models: the latest reading per physical drive (Asset), and every reading taken."""
 
+from __future__ import annotations
+
 from typing import Any, ClassVar
 
 from django.db import models
@@ -57,7 +59,7 @@ class SmartMetrics(NetBoxModel):
     class Meta:
         abstract = True
 
-    def get_overall_color(self):
+    def get_overall_color(self) -> str | None:
         return SmartOverallChoices.colors.get(self.overall)
 
 
@@ -80,19 +82,19 @@ class SmartReport(SmartMetrics):
         ordering: ClassVar[list[str]] = ["asset"]
         verbose_name = "SMART Report"
 
-    def __str__(self):
+    def __str__(self) -> str:
         return f"SMART: {self.asset}"
 
-    def get_absolute_url(self):
+    def get_absolute_url(self) -> str:
         return reverse("plugins:netbox_smart:smartreport", args=[self.pk])
 
-    def save(self, *args, **kwargs):
+    def save(self, *args: Any, **kwargs: Any) -> None:
         super().save(*args, **kwargs)
         if self.captured_at is not None:
             SmartReading.record(self)
 
     @property
-    def readings(self):
+    def readings(self) -> models.QuerySet[SmartReading]:
         """This drive's history, newest first."""
         return SmartReading.objects.filter(asset_id=self.asset_id).order_by("-captured_at")
 
@@ -118,14 +120,14 @@ class SmartReading(SmartMetrics):
             ),
         )
 
-    def __str__(self):
+    def __str__(self) -> str:
         return f"SMART: {self.asset} @ {reading_time(self.captured_at)}"
 
-    def get_absolute_url(self):
+    def get_absolute_url(self) -> str:
         return reverse("plugins:netbox_smart:smartreading", args=[self.pk])
 
     @classmethod
-    def record(cls, report):
+    def record(cls, report: SmartReport) -> SmartReading:
         """Store ``report``'s current values as the reading at its ``captured_at``."""
         values = {f: getattr(report, f) for f in cls.METRIC_FIELDS}
         reading, _ = cls.objects.update_or_create(

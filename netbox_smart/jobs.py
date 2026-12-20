@@ -1,6 +1,8 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """The daily OpenObserve -> NetBox SMART sync, as a NetBox system job (run by the rq worker)."""
 
+from typing import Any
+
 from core.choices import JobIntervalChoices
 from core.exceptions import JobFailed
 from netbox.jobs import JobRunner, system_job
@@ -13,7 +15,7 @@ class SmartSyncJob(JobRunner):
     class Meta:
         name = "SMART sync from OpenObserve"
 
-    def run(self, *args, **kwargs):
+    def run(self, *args: Any, **kwargs: Any) -> None:
         config = sync.OpenObserveConfig.from_env()
         if config is None:
             self.logger.info(f"Not configured: set {sync.ENV_PREFIX}URL, _USERNAME and _PASSWORD.")
