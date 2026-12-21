@@ -2,8 +2,7 @@
 # netbox-smart
 
 A NetBox 4.6 plugin: a **native source of truth for drive SMART health snapshots**. It makes the
-`smart_*` data that the prod-lab previously kept in `netbox_inventory.Asset` custom fields into a
-first-class model. Depends only on **`netbox-inventory`**.
+`smart_*` data often kept in `netbox_inventory.Asset` custom fields into a first-class model. Depends only on **`netbox-inventory`**.
 
 ## Model
 
