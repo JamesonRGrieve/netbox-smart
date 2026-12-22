@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
 # netbox-smart
 
-A NetBox 4.6 plugin: a **native source of truth for drive SMART health snapshots**. It makes the
+A NetBox 4.6 and 4.7 plugin: a **native source of truth for drive SMART health snapshots**. It makes the
 `smart_*` data often kept in `netbox_inventory.Asset` custom fields into a first-class model. Depends only on **`netbox-inventory`**.
 
 ## Model
