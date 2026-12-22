@@ -22,7 +22,7 @@ class NetBoxSmartConfig(PluginConfig):
     author = "Jameson"
     base_url = "smart"
     min_version = "4.6.0"
-    max_version = "4.6.99"
+    max_version = "4.7.99"
     required_plugins: tuple[str, ...] = ("netbox_inventory",)
 
     def ready(self) -> None:
