@@ -3,6 +3,7 @@ from django.urls import URLPattern, path
 from netbox.views.generic import ObjectChangeLogView, ObjectJournalView
 
 from . import models, views
+from .bulk import bulk_for_lists
 
 urlpatterns: list[URLPattern] = [
     path("reports/", views.SmartReportListView.as_view(), name="smartreport_list"),
@@ -42,3 +43,4 @@ urlpatterns: list[URLPattern] = [
         kwargs={"model": models.SmartReading},
     ),
 ]
+urlpatterns += bulk_for_lists(urlpatterns)
