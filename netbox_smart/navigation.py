@@ -1,6 +1,8 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 from netbox.plugins import PluginMenu, PluginMenuButton, PluginMenuItem
 
+from .menuperms import guarded
+
 _reports = PluginMenuItem(
     link="plugins:netbox_smart:smartreport_list",
     link_text="SMART Reports",
@@ -18,3 +20,4 @@ menu: PluginMenu = PluginMenu(
     groups=(("SMART", (_reports, _readings)),),
     icon_class="mdi mdi-heart-pulse",
 )
+menu = guarded(menu)
