@@ -44,6 +44,7 @@ class SmartReportTable(NetBoxTable):
             "last_updated",
         )
         default_columns: Sequence[str] = (
+            "id",
             "asset",
             "overall",
             "temperature_c",
